@@ -392,6 +392,7 @@ module.exports = function attach(api) {
 };
 
 module.exports.equippedLevel = equippedLevel;
+module.exports.openSlots = openSlots;
 module.exports.equippedValue = equippedValue;
 module.exports.definition = definition;
 module.exports.allDefinitions = allDefinitions;

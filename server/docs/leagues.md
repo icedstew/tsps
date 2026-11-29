@@ -510,6 +510,16 @@ Leagues III's own screens (`league/Shattered.LeagueMode.js`, `Fragments.LeagueMo
 March 2022, before the captures' rev 223), so every packet is from the cache's scripts and every
 rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (varbit 10032).
 
+- **Tiers** (`league/ShatteredTiers.LeagueMode.js`; Wiki Shattered_Relics_League#Tiers): a tier
+  is a fragment slot, at enum 4127's 0 / 10 / 300 / 1,500 / 3,000 / 7,500 / 15,000 points, and
+  answers `league:highest-tier`. XP is 5x, 8x from tier 3, 12x from tier 5, 16x from tier 7. From
+  tier 2 run energy never drains and clues stack as scroll boxes. The boosted drops are 2x from
+  tier 4 and 3x from tier 6, on this league's own list only (data `unlisted` keeps the other
+  leagues' unrestricted rows and Global rollers off it). Each new tier gives a fragment once (data
+  `tierFragments`): tier 2 Smooth Criminal, tiers 3 / 5 / 7 a random combat fragment of tier
+  1 / 2 / 3, tiers 4 and 6 a random skilling one; random among those not owned, else one below
+  level 3. Characters who already have the points get theirs at login. Not yet: choosing the
+  Slayer task (tier 6) and doubled Kourend favour (tier 3).
 - **Side panel (736):** the journal's Leagues tab mounts it instead of 656
   (`journal.sidePanelByLeague`). It draws points, tasks and Sage's Renown from varps. Its Info
   button opens the Info panel, Tasks emits `league:open-tasks` for the task list, and Fragments and

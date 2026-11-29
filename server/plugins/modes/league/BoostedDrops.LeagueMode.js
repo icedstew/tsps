@@ -35,7 +35,7 @@ function load() {
     name: matcher(source.name),
     npcs: (source.npcs ?? []).map(matcher),
     items: source.items.map(matcher),
-    leagues: source.leagues ? new Set(source.leagues.map(Number)) : null,
+    leagues: new Set((source.leagues ?? data.unlisted).map(Number)),
   }));
   rollers = Object.fromEntries(Object.entries(data.rollers ?? {}).map(([key, roller]) => [key, roller.items.map(matcher)]));
 }
@@ -46,10 +46,10 @@ function patternsFor(type, source) {
   const name = String(source ?? "");
   const patterns = [];
   for (const entry of sources) {
-    if (entry.leagues && !entry.leagues.has(type)) continue;
+    if (!entry.leagues.has(type)) continue;
     if (entry.name.test(name) || entry.npcs.some((npc) => npc.test(name))) patterns.push(...entry.items);
   }
-  if (Object.hasOwn(rollers, name)) patterns.push(...rollers[name]);
+  if (data.unlisted.includes(type) && Object.hasOwn(rollers, name)) patterns.push(...rollers[name]);
   return patterns;
 }
 

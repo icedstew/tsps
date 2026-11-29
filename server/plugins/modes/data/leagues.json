@@ -167,9 +167,15 @@
       "struct": 3771,
       "colour": 2752445,
       "unlockSpotanim": 2020,
-      "_xp": "Wiki Shattered_Relics_League: 5x; the 8x / 12x / 16x steps come with fragment slots, not relic tiers.",
-      "xpMultiplier": { "base": 5, "fromTier": {} },
-      "startingLevels": {}
+      "_xp": "Wiki Shattered_Relics_League: 5x; 8x, 12x and 16x from tiers 3, 5 and 7. A tier is a fragment slot (league/ShatteredTiers.LeagueMode.js).",
+      "xpMultiplier": { "base": 5, "fromTier": { "3": 8, "5": 12, "7": 16 } },
+      "startingLevels": {},
+      "_passives": "Wiki Shattered_Relics_League#Tiers: run energy never drains and clues stack as scroll boxes from tier 2; boosted drops 2x from tier 4 and 3x from tier 6 (league-boosted-drops.json).",
+      "passives": {
+        "runEnergy": { "fromTier": 2 },
+        "scrollBoxes": { "fromTier": 2 },
+        "dropRate": { "fromTier": { "4": 2, "6": 3 } }
+      }
     },
     "4": {
       "key": "trailblazer-reloaded",

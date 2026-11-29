@@ -272,7 +272,8 @@ function login({ player }) {
 /** `league:highest-tier` { player } -> tier: the highest tier index chosen (LeagueMode's XP rate reads it). */
 function answerHighestTier(query) {
   if (!query?.player || Common.leagueOf(query.player) === null) return;
-  query.tier = Common.highestTier(query.player);
+  // Shattered Relics' tiers are fragment slots, not relic picks (league/ShatteredTiers.LeagueMode.js).
+  query.tier = Math.max(query.tier ?? -1, Common.highestTier(query.player));
 }
 
 /** `league:has-relic` { player, relic: key } -> active: the character's league has that relic and chose it. */
