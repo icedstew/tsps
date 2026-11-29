@@ -22,14 +22,16 @@ const { FLAG_OP1 } = require("../../interface/widgetGroup");
  */
 const STAGE_ATTRIBUTE = "league:tutorial-stage";
 const OVERLAY = 1;
-const SECTIONS = ["tasks", "areas", "relics", "pacts"];
+const SECTIONS = ["tasks", "areas", "relics", "pacts", "skills", "fragments"];
 
 function uid([group, child]) {
   return (group << 16) | child;
 }
 
 const PAGE_BUTTONS = [uid([data.screens.main, data.screens.primaryButton]), uid([data.screens.main, data.screens.secondaryButton])];
-const SECTION_BUTTONS = SECTIONS.map((section) => uid(data.sections[section].button));
+/** Every flow's section buttons: the shared ones and a flow's own (a league with its own side panel). */
+const SECTION_BUTTONS = [...new Set([data.sections, ...Object.values(data.flows).map((flow) => flow.sections ?? {})]
+  .flatMap((sections) => SECTIONS.filter((section) => sections[section]?.button).map((section) => uid(sections[section].button))))];
 /** The journal's side stone on each gameframe layout (toplevel 161, 164, 548). */
 const JOURNAL_STONES = Object.entries(data.journal.stones).map(([root, child]) => uid([Number(root), child]));
 const WELCOME_PLAY = uid(data.welcomePlay);
@@ -40,6 +42,8 @@ const awaitingOpen = new WeakSet();
 const welcomeShown = new WeakSet();
 /** Initial onboarding only: exact mount lifetimes and UI state contributed by this tutorial. */
 const initialPresentation = new WeakMap();
+/** Per player: a section without a walkthrough whose screen is up; closing it moves on. */
+const viewingSection = new WeakMap();
 /** Per player: the section whose button was clicked, waiting for its screen. */
 const pendingSection = new WeakMap();
 /** Per player: where a section's screen was mounted, to close it after its walkthrough. */
@@ -50,6 +54,11 @@ const walkthroughSeen = new WeakMap();
 function flowOf(type) {
   const row = data.leagues[type];
   return row ? data.flows[row.flow] : null;
+}
+
+/** A section's button, highlight and screen: the flow's own, else the shared ones. */
+function sectionConfig(flow, section) {
+  return flow?.sections?.[section] ?? data.sections[section] ?? null;
 }
 
 /** The player's stage, or null when they have finished (or never had a tutorial). */
@@ -178,7 +187,7 @@ function skipInitialOnboarding({ player }) {
 function present(player, stage) {
   const flow = flowOf(Common.leagueOf(player));
   if (!flow) return;
-  const { varbits, screens, journal, sections, pulse } = data;
+  const { varbits, screens, journal, pulse } = data;
   const sender = player.getPacketSender();
   player.setAttribute(STAGE_ATTRIBUTE, stage);
   sender.sendVarbit(varbits.stage, stage);
@@ -193,8 +202,8 @@ function present(player, stage) {
     for (const stone of JOURNAL_STONES) sender.sendInterfaceFlagsRange(stone, -1, -1, FLAG_OP1);
   } else if (page === "leagues-tab") {
     sender.sendInterfaceScript(journal.flashTabScript[0], [uid(journal.flashTabScript[1])]);
-  } else if (sections[page]) {
-    sender.sendInterfaceScript(pulse.start, [uid(sections[page].highlight)]);
+  } else if (sectionConfig(flow, page)) {
+    sender.sendInterfaceScript(pulse.start, [uid(sectionConfig(flow, page).highlight)]);
   }
   sender.sendInterfaceScript(screens.modalSizeScript[0], screens.modalSizeScript[1]);
   if (initial) {
@@ -263,12 +272,18 @@ function startWalkthrough(player, section, opened) {
   const type = Common.leagueOf(player);
   const flow = flowOf(type);
   const page = resumeStage(flow, player.getAttribute(STAGE_ATTRIBUTE));
-  const steps = flow.walkthroughs[section];
+  const steps = flow.walkthroughs?.[section];
   const { sections, pulse, screens } = data;
   pendingSection.delete(player);
   const sender = player.getPacketSender();
-  sender.sendInterfaceScript(pulse.stop, [uid(sections[section].highlight)]);
+  sender.sendInterfaceScript(pulse.stop, [uid(sectionConfig(flow, section).highlight)]);
   if (sender.isSubInterfaceOpen(screens.main) && opened.targetUid !== uid(screens.mainModal)) sender.closeSubInterface(uid(screens.mainModal));
+  if (!steps && flow.advanceOnClose) {
+    // The screen is the player's to look at, without the page's click blocker over it.
+    sender.sendInterfaceDisplayState(uid([screens.overlay.group, screens.overlay.noclick]), true);
+    viewingSection.set(player, section);
+    return;
+  }
   if (!steps) {
     skip(player, section);
     return;
@@ -327,14 +342,17 @@ function walkthroughFinished({ player, key }) {
 }
 
 /** The section a side panel button opens, by the button's uid. */
-function sectionOfButton(buttonId) {
-  return SECTIONS.find((section) => uid(data.sections[section].button) === buttonId) ?? null;
+function sectionOfButton(flow, buttonId) {
+  return SECTIONS.find((section) => {
+    const button = sectionConfig(flow, section)?.button;
+    return button !== undefined && uid(button) === buttonId;
+  }) ?? null;
 }
 
 /** A section's button on its page: its screen should open; the section is skipped if it does not. */
 function sectionClicked({ player, buttonId }) {
-  const section = sectionOfButton(buttonId);
   const flow = flowOf(Common.leagueOf(player));
+  const section = flow ? sectionOfButton(flow, buttonId) : null;
   const stage = activeStage(player);
   if (!section || !flow || stage === null || sectionAt(flow, stage) !== section) return false;
   pendingSection.set(player, section);
@@ -357,7 +375,7 @@ function reactToOpen(player, { groupId, targetUid }) {
   const stage = activeStage(player);
   if (stage === null) return;
   const page = pageOf(flow, stage);
-  if ((page === "journal" || page === "leagues-tab") && groupId === data.journal.sidePanel) {
+  if ((page === "journal" || page === "leagues-tab") && groupId === (flow.sidePanel ?? data.journal.sidePanel)) {
     award(player, data.tasks.openMenu);
     player.getPacketSender().sendVarbit(data.varbits.flashSide, 0);
     const leaguesTab = page === "journal" ? nextPage(flow, stage) : stage;
@@ -370,7 +388,7 @@ function reactToOpen(player, { groupId, targetUid }) {
     showPactsAfter(player, Common.leagueOf(player));
     return;
   }
-  if (SECTIONS.includes(section) && groupId === data.sections[section].interface) startWalkthrough(player, section, { groupId, targetUid });
+  if (SECTIONS.includes(section) && groupId === sectionConfig(flow, section)?.interface) startWalkthrough(player, section, { groupId, targetUid });
 }
 
 function journalStone({ player }) {
@@ -497,6 +515,15 @@ function openWhenReady(player) {
   if (!awaitingOpen.has(player) || welcomeShown.has(player) || player.getInterfaceId?.() > 0) return;
   awaitingOpen.delete(player);
   const flow = flowOf(Common.leagueOf(player));
+  if (flow?.afterClassChoice) {
+    // Shattered Relics' class chooser comes first (its skills page speaks of the chosen path); its closing asks again.
+    const query = { player, chosen: true };
+    Common.api.emitCustomEvent("league:class-chosen", query);
+    if (query.chosen !== true) {
+      awaitingOpen.add(player);
+      return;
+    }
+  }
   const stage = activeStage(player);
   if (stage !== null) present(player, resumeStage(flow, stage));
 }
@@ -534,7 +561,15 @@ function interfaceClosed({ player, interfaceId }) {
     return;
   }
   const stage = activeStage(player);
-  const watched = interfaceId === data.screens.main || SECTIONS.some((section) => data.sections[section].interface === interfaceId);
+  const current = flowOf(Common.leagueOf(player));
+  const viewed = viewingSection.get(player);
+  if (viewed && stage !== null && sectionConfig(current, viewed)?.interface === interfaceId) {
+    // Looked at and closed: the next page.
+    viewingSection.delete(player);
+    Common.later(player, 1, () => skip(player, viewed));
+    return;
+  }
+  const watched = interfaceId === data.screens.main || SECTIONS.some((section) => sectionConfig(current, section)?.interface === interfaceId);
   if (stage === null || !watched) return;
   Common.later(player, 1, () => {
     const flow = flowOf(Common.leagueOf(player));
@@ -551,6 +586,7 @@ function logout({ player }) {
   awaitingOpen.delete(player);
   welcomeShown.delete(player);
   pendingSection.delete(player);
+  viewingSection.delete(player);
   sectionTarget.delete(player);
   walkthroughSeen.delete(player);
   awaitingPactsAfter.delete(player);

@@ -144,6 +144,7 @@
     }
   },
   "flows": {
+    "shattered-relics": {"_comment": "Shattered Relics. Stages and page texts are its cache's tutorial struct (4131: enums 4120/4121, keyed 0, 3, 4, 5, 8, 10, 13). No recording exists and the cache holds no walkthrough steps, so each section shows its screen and moves on when it closes. The side panel is 736; each button's highlight is the layer before it, as 656's are. The class chooser comes first, as the skills page speaks of the chosen path (the order is this server's).", "final": 14, "stages": {"0": "start", "3": "journal", "4": "leagues-tab", "5": "tasks", "8": "skills", "10": "fragments", "13": "finish"}, "sidePanel": 736, "afterClassChoice": true, "advanceOnClose": true, "sections": {"tasks": {"button": [736, 25], "highlight": [736, 24], "interface": 657}, "skills": {"button": [736, 35], "highlight": [736, 34], "interface": 733}, "fragments": {"button": [736, 30], "highlight": [736, 29], "interface": 735}}, "walkthroughs": {}},
     "_comment": "The stages of a league's run. `stages` maps each stage to what it waits for. `areasNeedUnlock`: Raging Echoes stays at 8 after the area walkthrough until an area is unlocked (league:area-unlocked); Demonic Pacts goes to 9 at once. Demonic Pacts' pacts section (stage 11, the pacts tree 647) runs no walkthrough: its middle step waits for a pact point to be spent in an interface this server does not have, so the button skips to stage 13.",
     "raging-echoes": {
       "final": 12,
@@ -911,8 +912,8 @@
     }
   },
   "leagues": {
-    "_comment": "Which flow a league runs. Its pages are the cache's: struct param 1033 points at struct 747 for Leagues II, IV and V, whose text the rev 241 cache writes for Leagues V, so Leagues II and IV get copies of its title and body enums with their own name (`rename`) as overrides; Leagues VI's struct 6456 is its own. Twisted's struct has no tutorial, and Shattered Relics' (4131) is a different flow (its class choice, PR 5), so neither starts one.",
-    "2": {
+    "_comment": "Which flow a league runs. Its pages are the cache's: struct param 1033 points at struct 747 for Leagues II, IV and V, whose text the rev 241 cache writes for Leagues V, so Leagues II and IV get copies of its title and body enums with their own name (`rename`) as overrides; Leagues VI's struct 6456 is its own. Shattered Relics' is its own (struct 4131). Twisted's struct has no tutorial, so it starts none.",
+    "3": { "flow": "shattered-relics" }, "2": {
       "flow": "raging-echoes",
       "rename": {
         "Leagues V - Raging Echoes": "Leagues II - Trailblazer",

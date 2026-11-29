@@ -26,6 +26,7 @@ league is confirmed. What we send comes from the cache's client scripts.
 | --- | --- |
 | The exact arrival and Home Teleport tile in Catherby, and the home teleport's animation | The tile east of the Sage; the spellbook's usual cast |
 | How the tier 6 Slayer task choice looked, and whether a boss task could be picked | A chatbox menu of every task the master could assign; the Boss row offers one rolled boss |
+| The tutorial's highlighted walkthroughs in the task list, unlocks and fragments screens, and whether the class is chosen before or during it | No highlights; the class is chosen first |
 | Waystones: their facing, interface (the Wiki shows one of their own; its id is unknown), messages, teleport animation and arrival tiles | Facing 0, a chatbox menu, our messages, the usual teleport, the open tile beside each stone |
 | Fragment drop rates, by XP and by an NPC's hitpoints | Our rates (`fragmentDrops`) |
 | Where miscellaneous fragments come from | Only `::fragment` gives them |
@@ -50,8 +51,7 @@ league is confirmed. What we send comes from the cache's client scripts.
 
 ## Tasks nothing completes yet
 
-About 197 of 1,260 (`yarn generate:league-tasks` lists the unmapped kill tasks). Among them,
-"Complete the Leagues Tutorial": this league's tutorial is not built.
+About 196 of 1,260 (`yarn generate:league-tasks` lists the unmapped kill tasks).
 
 ## Content with nothing to build from
 
@@ -60,6 +60,9 @@ About 197 of 1,260 (`yarn generate:league-tasks` lists the unmapped kill tasks).
 - **Requirements text and drop rates** the Wiki marks "See quest page" or omits.
 
 ## Checked in the web client (2026-11-29, headless)
+
+Also the whole tutorial from a new character, the Info, Unlocks and Fragments screens, equipping
+a fragment in a bank, and two waystones: activating and travelling between them.
 
 The class choice, side panel, task list from its Tasks button (1,260 rows, Beginner icons), the
 six-tier dropdown, the Master filter (61 tasks), completed rows, points, Renown, the next-slot bar

@@ -639,3 +639,51 @@ test("explicit Agent onboarding skip ends only the initial league tutorial witho
     assert.equal(points(league), before);
   }
 });
+
+test("a new Shattered Relics character: the class first, then its cache's pages, each screen closed moving on", async () => {
+  const league = character("sr-rookie", { league: 3 });
+  await tick();
+  await tick();
+  assert.equal(league.open.has(MAIN), false, "no page while the class is unchosen");
+  assert.equal(league.getInterfaceId(), 737, "the class chooser");
+  league.setAttribute("league:class", 1);
+  // The class chooser closing is what asks again.
+  closeMain(league);
+  await tick();
+  assertPage(league, 0);
+
+  click(league, uid(MAIN, 9));
+  await settle();
+  assertPage(league, 3);
+  click(league, uid(161, 61));
+  await settle();
+  assertPage(league, 4);
+  league.getPacketSender().sendSubInterface(uid(629, 43), 656, 1);
+  await settle();
+  assert.equal(league.getAttribute("league:tutorial-stage"), 4, "another league's side panel is not this one's");
+  league.getPacketSender().sendSubInterface(uid(629, 43), 736, 1);
+  await settle();
+  assertPage(league, 5);
+  assert.deepEqual(lastScript(league, 3185), [uid(736, 24)], "the tasks button pulses");
+
+  for (const [stage, next, button, highlight, screen] of [[5, 8, 25, 24, 657], [8, 10, 35, 34, 733], [10, 13, 30, 29, 735]]) {
+    assertPage(league, stage);
+    click(league, uid(736, button));
+    await openSection(league, screen);
+    assert.deepEqual(lastScript(league, 3186), [uid(736, highlight)], "the pulse stops");
+    assert.equal(league.sent.hidden.get(uid(OVERLAY, 1)), true, "no click blocker over the screen");
+    await tick();
+    assert.equal(league.getAttribute("league:tutorial-stage"), stage, "it waits while the screen is up");
+    if (screen === 657) {
+      league.getPacketSender().closeSubInterface(FLOATER);
+      emit("interface:closed", { player: league, interfaceId: screen });
+    } else closeMain(league);
+    await tick();
+    assert.equal(league.getAttribute("league:tutorial-stage"), next, `after ${screen}`);
+  }
+  assertPage(league, 13);
+  click(league, uid(MAIN, 8));
+  await settle();
+  assert.equal(league.getAttribute("league:tutorial-stage"), 14);
+  assert.equal(league.open.has(MAIN), false);
+});

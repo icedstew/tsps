@@ -439,8 +439,11 @@ finished value, 12 (every Raging Echoes capture's login) or Leagues VI's 14 (243
 - **Per league:** Raging Echoes and Demonic Pacts are as recorded. Trailblazer Reloaded and
   Trailblazer use Leagues V's tutorial struct (747), whose text this cache writes for Leagues V, so
   they get copies of its title and body enums with their own name through the content payload, and
-  Raging Echoes' walkthroughs with their name. Twisted's struct has no tutorial and Shattered Relics'
-  is a different flow (its class choice), so neither starts one.
+  Raging Echoes' walkthroughs with their name. Twisted's struct has no tutorial, so it starts none.
+  Shattered Relics has its own flow (struct 4131: welcome, Leagues Menu, task list, skills,
+  fragments, finishing up), after its class choice. No recording shows it and the cache holds no
+  walkthrough steps, so each section's screen is shown without highlights and closing it moves
+  on (`advanceOnClose`). Checked in the web client from character creation to End Tutorial.
 
 ## Welcome screen
 

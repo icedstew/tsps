@@ -73,6 +73,11 @@ function taskRenown({ player, points, previous }) {
   if (renown > 0) awardRenown({ player, amount: renown, reason: "task" });
 }
 
+/** `league:class-chosen` { player, chosen }: false while this league's starting class is still to choose. */
+function classQuery(request) {
+  if (request && isShattered(request.player)) request.chosen = Boolean(request.player.getAttribute(CLASS_ATTRIBUTE));
+}
+
 function renownQuery(request) {
   if (request) request.renown = isShattered(request.player) ? renownOf(request.player) : 0;
 }
@@ -289,6 +294,7 @@ module.exports = function attach(api) {
   api.onCustomEvent("league:award-renown", awardRenown);
   api.onCustomEvent("league:spend-renown", spendRenown);
   api.onCustomEvent("league:renown", renownQuery);
+  api.onCustomEvent("league:class-chosen", classQuery);
   api.onCustomEvent("league:points-changed", taskRenown);
   api.onCustomEvent("league:login", login);
   api.onCustomEvent("welcome-screen:shown", welcomeScreenShown);
