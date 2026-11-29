@@ -2004,6 +2004,11 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
   area comes from the cache. The client is sent that cache's tier dropdown (enum 2676) and row
   icons (enum 2674, Beginner's sprite 2316) beside the list; `league_task_filter_tier` is 3 bits
   and the dropdown's seven click slots already cover "All" and six tiers. Checked in the web client: the rows, the dropdown and the Master filter.
+  Shattered Relics locks no areas, but its tasks still name regions ("Defeat a Green Dragon in
+  the Wilderness"): task checks ask `league:area-at` with `map: true`, answered from the cache's
+  region table. Its overlay entries are the other leagues' hand-mapped triggers for tasks of the
+  same name and description (without their area-map conditions, except where only one place has
+  the subject); "Steal 10 Artefacts" keeps its own count.
 - **Demonic Pacts' catalog is the cache's own list** (`fromCache: true`): this cache (rev 241) is
   the Demonic Pacts cache, so its task enum 5950 and table 118 rows are that league's. The
   generator reads them in position order: name, description, tier, area and category as the client

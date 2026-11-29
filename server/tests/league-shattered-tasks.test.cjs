@@ -69,6 +69,7 @@ before(async () => {
   require("../plugins/modes/Base.LeagueMode").register(api);
   require("../plugins/modes/Points.LeagueMode").register(api);
   require("../plugins/modes/Tasks.LeagueMode").register(api);
+  require("../plugins/modes/AreaUnlocks.LeagueMode").register(api);
 });
 
 function character(name) {
@@ -168,4 +169,40 @@ test("each tier's award pays that tier's renown", () => {
     assert.equal(ask("league:complete-task", { player, id: task.id }).completed, true, task.id);
     assert.equal(ask("league:renown", { player, renown: 0 }).renown - before, renown, TIERS[index]);
   }
+});
+
+const npc = (name) => ({ getCurrentDefinition: () => ({ getName: () => name }), getMaxHitpoints: () => 10 });
+const kill = (player, name, x, y) => hooks.onNpcDeath({ killer: player, npc: npc(name), npcId: 0, location: { x, y, z: 0 } });
+const done = (player, id) => Object.hasOwn(player.getAttribute("league:tasks") ?? {}, id);
+
+test("a task naming a region counts only there, though this league locks no areas", () => {
+  const player = character("sr-region");
+  kill(player, "Green dragon", 3222, 3218); // Lumbridge
+  assert.equal(done(player, "defeat-a-green-dragon-in-the-wilderness"), false);
+  kill(player, "Green dragon", 3140, 3700);
+  assert.equal(done(player, "defeat-a-green-dragon-in-the-wilderness"), true);
+});
+
+test("asking only what locks a tile still answers open for this league", () => {
+  const query = { x: 3140, y: 3700, league: 3, area: undefined };
+  api.emitCustomEvent("league:area-at", query);
+  assert.equal(query.area, null);
+});
+
+test("every region-bound trigger names a region of the map table", () => {
+  const areas = require("../plugins/modes/data/league-areas.json").areas;
+  const ids = new Set(Object.keys(areas).map(Number));
+  const bound = III.tasks.filter((task) => task.trigger?.area !== undefined);
+  assert.ok(bound.length > 50, String(bound.length));
+  for (const task of bound) assert.ok(ids.has(task.trigger.area), `${task.id}: ${task.trigger.area}`);
+});
+
+test("the hand-mapped Shattered Relics triggers name its own tasks, with no region of a locking league left on shared ones", () => {
+  const overlay = require("../plugins/modes/data/league-task-triggers.json")["3"];
+  const ids = new Set(III.tasks.map((task) => task.id));
+  for (const [id, trigger] of Object.entries(overlay)) {
+    assert.ok(ids.has(id), id);
+    assert.equal(trigger.area, undefined, id);
+  }
+  assert.equal(overlay["steal-10-artefacts"].count, 10);
 });

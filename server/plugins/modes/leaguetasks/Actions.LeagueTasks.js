@@ -220,7 +220,7 @@ function inArea(player, type, task) {
   if (!at) return false;
   if (task.trigger.place !== undefined && !Common.inPlace(task.trigger.place, at.getX(), at.getY())) return false;
   if (task.trigger.area === undefined) return true;
-  const query = { x: at.getX(), y: at.getY(), league: type, area: null };
+  const query = { x: at.getX(), y: at.getY(), league: type, map: true, area: null };
   Common.api.emitCustomEvent("league:area-at", query);
   return query.area === task.trigger.area;
 }

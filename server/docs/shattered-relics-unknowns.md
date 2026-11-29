@@ -36,6 +36,13 @@ league is confirmed. What we send comes from the cache's client scripts.
 | Why the 16 March 2022 cache's enum 2671 holds twice the paid points (10, 10, 50, 100, 250, 500) | Wiki points |
 | Whether the points were doubled or halved at some time during the league | Final Wiki values for the whole league |
 
+## Task triggers that are looser than the task
+
+| Task | What counts |
+| --- | --- |
+| Make a 4 dose potion (with an Amulet of Chemistry or Mixologist) | The Amulet of Chemistry's extra dose; whether a Mixologist potion counts is untested |
+| Defeat a Scarab Mage in the Sophanem Dungeon | Any Scarab Mage |
+
 ## Content with nothing to build from
 
 - **Intro cutscene (734):** the cache holds only static models; the sequence was the server's. The
