@@ -64,7 +64,7 @@ function complete(player, id, type = Common.leagueOf(player)) {
   const award = { player, id: task.id, points: task.points, name: task.name, awarded: false };
   Common.api.emitCustomEvent("league:award-task", award);
   if (!award.awarded) return false;
-  const tier = Common.tierName(task.tier).toLowerCase();
+  const tier = Common.tierName(type, task.tier).toLowerCase();
   player.sendMessage(Common.message("completed", {
     article: /^[aeiou]/.test(tier) ? "an" : "a", tier, colour: Common.colourOf(type), name: task.name,
   }));

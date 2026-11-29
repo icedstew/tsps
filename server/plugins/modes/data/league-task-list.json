@@ -20,6 +20,8 @@
     "_scripts": "Ids for the captured scripts' names (RSProx's script index; the rev 241 cache keeps the ids): league_task_override_task_wipe 9404 after the open's events, chatdefault_stopinput 2157, chatdefault_restoreinput 2158, and 9431, unnamed, on every close.",
     "scripts": { "taskWipe": 9404, "stopInput": 2157, "restoreInput": 2158, "close": 9431 }
   },
+  "_tierUi": "The tier dropdown's names (enum 2676) and the rows' tier icons (enum 2674, script 9429), sent only for a league whose tiers differ from the cache's five. Shattered Relics' are its own cache's (OpenRS2 855, 16 Mar 2022): a Beginner tier with sprite 2316, still in this cache, below Easy to Master.",
+  "tierUi": { "filterEnum": 2676, "iconEnum": 2674, "3": { "icons": [2316, 2317, 2318, 2319, 2320, 3739] } },
   "_filters": "In the order the Leagues VI open sends their events (rev 237/238): tier, completed, mastery, type, area, skill. The mastery dropdown (657:41, enum 5944, league_task_filter_mastery_point) is Demonic Pacts' pact-task filter, built by the filter row 657:33's script 3207 and read by the list's filter script 3699.",
   "filters": {
     "tier": { "varbit": 10033, "component": 37, "slots": [1, 7], "source": "captured on rev 227's component: slot 3 -> 2, slot 5 -> 4, slot 1 -> 0; enum 2676 (Tier)" },

@@ -22,7 +22,7 @@ function searchCommand({ player, parts }) {
   }
   for (const task of matches.slice(0, MAX_RESULTS)) {
     player.sendMessage(Common.message("searchResult", {
-      id: task.id, name: task.name, tier: Common.tierName(task.tier), points: task.points, done: completed.has(task.id) ? ", done" : "",
+      id: task.id, name: task.name, tier: Common.tierName(type, task.tier), points: task.points, done: completed.has(task.id) ? ", done" : "",
     }));
   }
   if (matches.length > MAX_RESULTS) player.sendMessage(Common.message("searchMore", { count: matches.length - MAX_RESULTS }));

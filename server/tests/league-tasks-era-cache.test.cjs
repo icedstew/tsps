@@ -15,10 +15,11 @@ const byWikiId = (type, wikiId, name) => {
   return found[0];
 };
 
-test("Trailblazer Reloaded and Raging Echoes read their own pinned caches", () => {
+test("past leagues read their own pinned caches", () => {
   assert.deepEqual(league(4).eraCache, { openrs2: 1642, date: "2023-12-12" });
   assert.deepEqual(league(5).eraCache, { openrs2: 2023, date: "2025-01-15" });
-  for (const type of [4, 5]) for (const task of league(type).tasks) assert.equal(task.categorySource, "era", task.id);
+  assert.deepEqual(league(3).eraCache, { openrs2: 855, date: "2022-03-16" });
+  for (const type of [3, 4, 5]) for (const task of league(type).tasks) assert.equal(task.categorySource, "era", task.id);
   // Demonic Pacts is the current cache's own list.
   assert.equal(league(6).eraCache, undefined);
 });
@@ -87,4 +88,13 @@ test("the location-line places are their subjects' own pins: the Stonecutter Out
   assert.ok(holds("shayzien-yew-trees", 1550, 3548) && holds("shayzien-yew-trees", 1552, 3546), "a 3x3 yew's far sides");
   assert.ok(holds("sunset-coast-sand-pit", 1519, 3003) && holds("sunset-coast-sand-pit", 1520, 3003), "the pit's north side");
   for (const key of ["tlati-rainforest-trees", "shayzien-yew-trees", "forsaken-tower-magic-trees", "rellekka-sand-pit", "sunset-coast-sand-pit", "lands-end-bank-chest"]) assert.ok(places[key]?.rects.length > 0, key);
+});
+
+test("Shattered Relics: area and text come from its cache, since its Wiki pages have no regions", () => {
+  const areas = new Set(league(3).tasks.map((task) => task.area));
+  assert.ok(areas.has(0) && areas.has(10) && areas.size > 5, [...areas].join(","));
+  const first = byWikiId(3, 498);
+  assert.equal(first.name, "Achieve Your First Level 5");
+  assert.equal(first.tier, 1, "Beginner");
+  assert.deepEqual(first.trigger, { kind: "any-level", level: 5, excluding: ["AGILITY", "HITPOINTS", "RUNECRAFTING"] });
 });

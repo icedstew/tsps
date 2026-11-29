@@ -71,7 +71,8 @@ The world's league is the one a new league character joins; the character keeps 
 Reloaded Herblore 3, Runecraft 5, Agility 10; Raging Echoes and Demonic Pacts Herblore 3 and
 Runecraft 5; Twisted Herblore 3; Shattered Relics none, its skills being unlocked with Renown). A
 main character never has a league, whatever its attributes say. Leagues I-III have their names,
-colours and screens here but no relic, area or task catalogs yet.
+colours and screens here but no relic or area catalogs; of the three, only Shattered Relics has its
+task catalog (it had no standard relics or areas: see "Shattered Relics" below).
 
 ### Characters and profiles
 
@@ -1935,8 +1936,8 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
 
 - **The catalog** is `data/league-tasks.json`, **generated** by `scripts/generate-league-tasks.ts`
   (`yarn generate:league-tasks [--from <dir>] [--save <dir>] [--check]`) from the Wiki's
-  Trailblazer_Reloaded_League/Tasks, Raging_Echoes_League/Tasks and Demonic_Pacts_League/Tasks
-  pages (one `{{TRLTaskRow}}` / `{{RELTaskRow}}` / `{{DPLTaskRow}}` template per task in the raw wikitext: name, description, requirements, tier,
+  Shattered_Relics_League/Tasks/<Tier> (six pages), Trailblazer_Reloaded_League/Tasks, Raging_Echoes_League/Tasks and Demonic_Pacts_League/Tasks
+  pages (one `{{SRLTaskRow}}` / `{{TRLTaskRow}}` / `{{RELTaskRow}}` / `{{DPLTaskRow}}` template per task in the raw wikitext: name, description, requirements, tier,
   region, the Wiki's id), the rev 241 cache and each past league's era cache (below); never edit
   it by hand, change the generator and re-run it (same inputs, identical file; `--check` fails
   when the committed file is stale). A task has a stable string id (the Wiki name's slug; saves
@@ -1978,6 +1979,15 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
   a rule, would give 241 Trailblazer Reloaded and 119 Raging Echoes tasks another category (the
   generator reports the counts). The Trailblazer Reloaded id 1522 is on two tasks (The Frozen Door,
   Defeat Vardorvis) on the Wiki and in the cache alike, told apart by name.
+- **Shattered Relics** (league type 3) has six tiers, Beginner first, numbered 1-6 (`tiers` on the
+  league; `Common.tierName(type, tier)`). Its era cache is OpenRS2 855 (16 Mar 2022, the last day),
+  tier param 876. The points are the Wiki's: Beginner 5, Easy 5, Medium 25, Hard 50, Elite 125,
+  Master 250 (82,695 in all). That cache's enum 2671 holds exactly twice each of these (10, 10, 50,
+  100, 250, 500); why is not known, so the generator checks the doubling (`eraPointsScale`) and
+  writes the Wiki's, which Sage's Renown is also keyed by. The Wiki pages give no regions, so every
+  area comes from the cache. The client is sent that cache's tier dropdown (enum 2676) and row
+  icons (enum 2674, Beginner's sprite 2316) beside the list; `league_task_filter_tier` is 3 bits
+  and the dropdown's seven click slots already cover "All" and six tiers.
 - **Demonic Pacts' catalog is the cache's own list** (`fromCache: true`): this cache (rev 241) is
   the Demonic Pacts cache, so its task enum 5950 and table 118 rows are that league's. The
   generator reads them in position order: name, description, tier, area and category as the client

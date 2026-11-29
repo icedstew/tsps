@@ -31,7 +31,6 @@ function init(pluginApi) {
   leagues = read("leagues.json").leagues;
   const catalog = read("league-tasks.json");
   const overlay = read("league-task-triggers.json");
-  data.tiers = catalog.tiers;
   places = catalog.places ?? {};
   for (const [type, league] of Object.entries(catalog.leagues)) {
     // A task's completion bit: its place in the list, which is the cache's own position for the
@@ -41,7 +40,7 @@ function init(pluginApi) {
       return { ...task, index: Number.isInteger(task.position) ? task.position : index, trigger };
     });
     const slots = tasks.reduce((most, task) => Math.max(most, task.index + 1), 0);
-    catalogs.set(Number(type), { key: league.key, fromCache: league.fromCache === true, tasks, slots, byId: new Map(tasks.map((task) => [task.id, task])) });
+    catalogs.set(Number(type), { key: league.key, fromCache: league.fromCache === true, tiers: league.tiers ?? catalog.tiers, tasks, slots, byId: new Map(tasks.map((task) => [task.id, task])) });
   }
 }
 
@@ -87,8 +86,9 @@ function rowId(type, index) {
   return data.virtualRowBase + Number(type) * 10000 + index;
 }
 
-function tierName(tier) {
-  return data.tiers[tier - 1] ?? String(tier);
+/** A tier's name in league `type`: Shattered Relics numbers a Beginner tier first. */
+function tierName(type, tier) {
+  return catalog(type)?.tiers[tier - 1] ?? String(tier);
 }
 
 /** The league's colour as the `<col=...>` hex the captured messages use. */

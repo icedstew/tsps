@@ -5,6 +5,8 @@
 //
 // Sources (one `{{TRLTaskRow|...}}` / `{{RELTaskRow|...}}` / `{{DPLTaskRow|...}}` template per task
 // in the raw wikitext):
+//   https://oldschool.runescape.wiki/w/Shattered_Relics_League/Tasks/<Tier>?action=raw (league type 3,
+//   six tier pages of `{{SRLTaskRow|...}}`: `difficulty=` instead of `tier=`, and no region)
 //   https://oldschool.runescape.wiki/w/Trailblazer_Reloaded_League/Tasks?action=raw  (league type 4)
 //   https://oldschool.runescape.wiki/w/Raging_Echoes_League/Tasks?action=raw         (league type 5)
 //   https://oldschool.runescape.wiki/w/Demonic_Pacts_League/Tasks?action=raw         (league type 6)
@@ -20,7 +22,7 @@
 // instead of fetching, so a run can be repeated offline; `--check` regenerates and fails when the
 // committed file differs. The output is deterministic: the same inputs give an identical file.
 //
-// A past league with an era cache (`era`: Trailblazer Reloaded, Raging Echoes) takes each task's
+// A past league with an era cache (`era`: Shattered Relics, Trailblazer Reloaded, Raging Echoes) takes each task's
 // name, description, category and area from the cache Jagex served during that league, fetched from
 // the OpenRS2 Archive by scripts/league-era-cache.ts and pinned by its OpenRS2 id: the text and
 // filters the client showed then. The Wiki row and the era task join by the Wiki's id, which is the
@@ -76,6 +78,12 @@ const COLUMNS = { name: 0, description: 1, difficulty: 32, inCurrentLeague: 34, 
 const CATEGORY = { skill: 1, combat: 2, quest: 3, achievement: 4, minigame: 5, other: 6 };
 const TIERS: Record<string, number> = { easy: 1, medium: 2, hard: 3, elite: 4, master: 5 };
 const TIER_NAMES = ["", "Easy", "Medium", "Hard", "Elite", "Master"];
+/** Shattered Relics had a tier below Easy, so its tiers are numbered 1 (Beginner) to 6 (its cache's enum 2676). */
+const SHATTERED_TIERS = ["Beginner", "Easy", "Medium", "Hard", "Elite", "Master"];
+/** A league's tier names in order: tier 1 is the first. */
+const tierNamesOf = (league: League) => league.tiers ?? TIER_NAMES.slice(1);
+/** A Wiki row's tier number in its league, 0 for a name the league does not have. */
+const tierOf = (league: League, name: string) => tierNamesOf(league).findIndex((each) => each.toLowerCase() === name) + 1;
 /** The Wiki's region names to the client's area enum (3412) names; General is the Global area 0. */
 const REGION_AREA_NAMES: Record<string, string> = {
   General: "Global", Misthalin: "Misthalin", Karamja: "Karamja", Asgarnia: "Asgarnia", Kandarin: "Kandarin",
@@ -117,8 +125,18 @@ const POINTS_ENUM = 2671;
  *   identical.
  * The tier is param 1852 in Trailblazer Reloaded's task structs, 2044 in Raging Echoes' (876 before).
  */
-interface League { type: number; key: string; name: string; page: string; template: string; points: Record<number, number>; fromCache?: boolean; era?: EraCache }
+interface League {
+  type: number; key: string; name: string; page: string; template: string; points: Record<number, number>; fromCache?: boolean; era?: EraCache;
+  /** A page per tier (`<page>/<Tier>`), read as one, for a league whose Wiki list is split so. */
+  tierPages?: boolean;
+  /** Its own tier names, where they are not Easy to Master. */
+  tiers?: string[];
+  /** The era cache's enum 2671 is this many times the points the league paid (Shattered Relics: 2, the Wiki's totals are exactly half). */
+  eraPointsScale?: number;
+}
 const LEAGUES: League[] = [
+  // Cache 855 (16 Mar 2022, the league's last day) has the final list; its tier param is 876.
+  { type: 3, key: "shattered-relics", name: "Shattered Relics", page: "Shattered_Relics_League/Tasks", template: "SRLTaskRow", points: { 1: 5, 2: 5, 3: 25, 4: 50, 5: 125, 6: 250 }, tiers: SHATTERED_TIERS, tierPages: true, eraPointsScale: 2, era: { openrs2: 855, date: "2022-03-16", tierParam: 876 } },
   { type: 4, key: "trailblazer-reloaded", name: "Trailblazer Reloaded", page: "Trailblazer_Reloaded_League/Tasks", template: "TRLTaskRow", points: { 1: 10, 2: 40, 3: 80, 4: 200, 5: 400 }, era: { openrs2: 1642, date: "2023-12-12", tierParam: 1852 } },
   { type: 5, key: "raging-echoes", name: "Raging Echoes", page: "Raging_Echoes_League/Tasks", template: "RELTaskRow", points: { 1: 10, 2: 30, 3: 80, 4: 200, 5: 400 }, era: { openrs2: 2023, date: "2025-01-15", tierParam: 2044 } },
   { type: 6, key: "demonic-pacts", name: "Demonic Pacts", page: "Demonic_Pacts_League/Tasks", template: "DPLTaskRow", points: {}, fromCache: true },
@@ -186,7 +204,7 @@ function parseRow(args: string[]): WikiRow {
   }
   const id = Number(named.id);
   if (positional.length < 2 || !Number.isInteger(id)) throw new Error(`Malformed task row: ${args.join("|").slice(0, 120)}`);
-  return { name: positional[0], description: positional[1], s: named.s ?? "", other: named.other ?? "", tier: (named.tier ?? "").toLowerCase(), region: named.region ?? "", id,
+  return { name: positional[0], description: positional[1], s: named.s ?? "", other: named.other ?? "", tier: (named.tier ?? named.difficulty ?? "").toLowerCase(), region: named.region ?? "", id,
     pactTask: /^yes$/i.test(named.pactTask ?? "") };
 }
 
@@ -2452,7 +2470,7 @@ function eraTasksOf(league: League, era: EraLeague, wikiRows: WikiRow[]): EraTas
     if (!task) throw new Error(`${league.key}: the era cache (OpenRS2 ${league.era!.openrs2}) has no task ${row.id} for "${plain(row.name)}"`);
     if (used.has(task)) throw new Error(`${league.key}: era task ${task.id} "${task.name}" is on two Wiki rows`);
     used.add(task);
-    if (TIERS[row.tier] !== task.tier) throw new Error(`${league.key}: "${plain(row.name)}" is ${row.tier} on the Wiki, tier ${task.tier} in the era cache`);
+    if (tierOf(league, row.tier) !== task.tier) throw new Error(`${league.key}: "${plain(row.name)}" is ${row.tier} on the Wiki, tier ${task.tier} in the era cache`);
     return task;
   });
   const missing = era.tasks.filter((task) => !used.has(task));
@@ -2510,7 +2528,7 @@ function cacheLeagueTasks(league: League, wikiRows: WikiRow[], names: Names, rep
 }
 
 function summarise(league: League, tasks: Task[], duplicateWikiIds: string[], unmapped: string[], report: string[]) {
-  const perTier = TIER_NAMES.slice(1).map((label, index) => `${label} ${tasks.filter((task) => task.tier === index + 1).length}`).join(", ");
+  const perTier = tierNamesOf(league).map((label, index) => `${label} ${tasks.filter((task) => task.tier === index + 1).length}`).join(", ");
   const triggers = new Map<string, number>();
   for (const task of tasks) if (task.trigger) triggers.set(task.trigger.kind, (triggers.get(task.trigger.kind) ?? 0) + 1);
   const pacts = tasks.filter((task) => task.pactTask).length;
@@ -2524,8 +2542,10 @@ function summarise(league: League, tasks: Task[], duplicateWikiIds: string[], un
 
 async function wikitextOf(league: League, options: { from?: string; save?: string }): Promise<string> {
   if (options.from) return fs.readFileSync(path.join(options.from, `${league.key}.wikitext`), "utf8");
-  const url = `https://oldschool.runescape.wiki/w/${league.page}?action=raw`;
-  const text = await wikiText(url);
+  const pages = league.tierPages ? tierNamesOf(league).map((tier) => `${league.page}/${tier}`) : [league.page];
+  const texts: string[] = [];
+  for (const page of pages) texts.push(await wikiText(`https://oldschool.runescape.wiki/w/${page}?action=raw`));
+  const text = texts.join("\n");
   if (options.save) {
     fs.mkdirSync(options.save, { recursive: true });
     fs.writeFileSync(path.join(options.save, `${league.key}.wikitext`), text);
@@ -2539,7 +2559,7 @@ async function wikitextOf(league: League, options: { from?: string; save?: strin
  */
 function homePagesOf(wikitext: string): string[] {
   const pages: string[] = [];
-  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL)TaskRow\|[^|]*\|([^\n]*?)\|s=/g)) {
+  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL|SRL)TaskRow\|[^|]*\|([^\n]*?)\|s=/g)) {
     const subject = /^(?:Defeat|Kill|Slay) (?:an? |the |some |\d+ )?\[\[([^\]|#]+)/.exec(description);
     if (subject && /\b(?:in|on|at|inside|within|beneath|underneath|under)\b (?:the )?(?:\[\[|[A-Z])/.test(description.slice(subject.index + subject[0].length))) pages.push(subject[1].trim());
   }
@@ -2549,7 +2569,7 @@ function homePagesOf(wikitext: string): string[] {
 /** The sets an equip task names by link ("a full set of [[Armadyl armour|...]]", "any piece of the [[Infinity robes]]"). */
 function setPagesOf(wikitext: string): string[] {
   const pages: string[] = [];
-  for (const [, name, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL)TaskRow\|([^|]*)\|([^\n]*?)\|s=/g)) {
+  for (const [, name, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL|SRL)TaskRow\|([^|]*)\|([^\n]*?)\|s=/g)) {
     if (!/^Equip /i.test(name)) continue;
     const link = /\b(?:full set of|full|piece of)\s+(?:the |any )?(?:[a-z0-9]+ ){0,3}\[\[([^\]|#]+)/i.exec(description);
     if (link) pages.push(link[1].trim());
@@ -2598,7 +2618,7 @@ function wikiSection(wikitext: string, title: string): string | null {
  */
 function sectionRefsOf(wikitext: string): Array<{ page: string; section: string }> {
   const refs: Array<{ page: string; section: string }> = [];
-  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL)TaskRow\|[^|]*\|([^\n]*?)\|s=/g)) {
+  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL|SRL)TaskRow\|[^|]*\|([^\n]*?)\|s=/g)) {
     if (!/^Equip /i.test(description)) continue;
     for (const link of description.matchAll(/\[\[([^\]|#]+)(?:#([^\]|]+))?\|([^\]]+)\]\]/g)) {
       const section = (link[2] ?? (/weapon$/i.test(link[3].trim()) ? "Weapons" : "")).trim();
@@ -2620,7 +2640,7 @@ function sectionRefsOf(wikitext: string): Array<{ page: string; section: string 
 const SUBJECT_LINK = /^(?:Equip|Make|Create|Craft|Mine|Catch|Chop|Fletch|Blow|Smith|Cook|Brew|Successfully \w+|Trap|Snare|Smelt|Cut)(?: (?:either|any|a|an|the|some|\d+|pair of|chunks of))* \[\[([^\]|#]+)/i;
 function subjectPagesOf(wikitext: string, names: Names): string[] {
   const pages: string[] = [];
-  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL)TaskRow\|[^|]*\|([^\n]*?)\|s=/g)) {
+  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL|SRL)TaskRow\|[^|]*\|([^\n]*?)\|s=/g)) {
     const title = SUBJECT_LINK.exec(description)?.[1].trim();
     if (title && !names.items.has(title.toLowerCase()) && !names.npcs.has(title.toLowerCase())) pages.push(title.replace(/^./, (first) => first.toUpperCase()));
   }
@@ -2638,7 +2658,7 @@ function infoboxNames(wikitext: string, templates: string[]): string[] {
 /** The NPC pages the talk and pet tasks link to ("Talk to a [[Gladiator (Fortis Colosseum)]]"), saved as `<dir>/npcs/<page>.wikitext`. */
 function operatedPagesOf(wikitext: string): string[] {
   const pages: string[] = [];
-  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL)TaskRow\|(?:Talk to|Pet) [^|]*\|([^\n]*?)\|s=/g)) {
+  for (const [, description] of wikitext.matchAll(/\{\{(?:DPL|REL|TRL|SRL)TaskRow\|(?:Talk to|Pet) [^|]*\|([^\n]*?)\|s=/g)) {
     const subject = /^(?:Talk to|Pet) (?:any |an? |the )?(?:\[\[[^\]]+\]\]'s )?\[\[([^\]|#]+)/i.exec(description);
     // A title's first letter is the Wiki's capital ("[[port master]]" is Port master).
     if (subject) pages.push(subject[1].trim().replace(/^./, (first) => first.toUpperCase()));
@@ -2787,7 +2807,7 @@ async function main() {
     if (!league.era) continue;
     const era = await eraLeague(league.type, league.era);
     for (const [tier, points] of Object.entries(league.points)) {
-      if (era.points[Number(tier)] !== points) throw new Error(`${league.key}: tier ${tier} is ${points} points, ${era.points[Number(tier)]} in the era cache`);
+      if (era.points[Number(tier)] !== points * (league.eraPointsScale ?? 1)) throw new Error(`${league.key}: tier ${tier} is ${points} points, ${era.points[Number(tier)]} in the era cache`);
     }
     eras.set(league, era);
   }
@@ -2852,7 +2872,7 @@ async function main() {
   resolvePlaces();
 
   const output: Record<string, unknown> = {
-    $comment: "Generated by server/scripts/generate-league-tasks.ts (yarn generate:league-tasks) from the OSRS Wiki's Trailblazer_Reloaded_League/Tasks, Raging_Echoes_League/Tasks and Demonic_Pacts_League/Tasks pages, the rev 241 cache and each past league's own cache from the OpenRS2 Archive (`eraCache`); never edit by hand (docs/leagues.md, Tasks). A task's position in its league's list is its completion bit for the client (script 9470): its `position` where the league is `fromCache` (Demonic Pacts, whose list is the cache's own, in the cache's order; `pactTask` marks the tasks that award a pact point), else its index; saves hold the string ids (the Wiki name's slug). A league with an `eraCache` shows its tasks' name, description, category and area as that cache has them (`categorySource: \"era\"`); otherwise `category` is the cache's where the current league's task table (118) has the task by name, else a rule in the generator (`categorySource`). `points` are the league's tier points; `areas` the client's area enum (3412) ids by the Wiki's region names. `trigger` is a derived, verified award trigger (docs/leagues.md lists the kinds); tasks without one await a mapping in league-task-triggers.json.",
+    $comment: "Generated by server/scripts/generate-league-tasks.ts (yarn generate:league-tasks) from the OSRS Wiki's Shattered_Relics_League/Tasks/<Tier>, Trailblazer_Reloaded_League/Tasks, Raging_Echoes_League/Tasks and Demonic_Pacts_League/Tasks pages, the rev 241 cache and each past league's own cache from the OpenRS2 Archive (`eraCache`); never edit by hand (docs/leagues.md, Tasks). A task's position in its league's list is its completion bit for the client (script 9470): its `position` where the league is `fromCache` (Demonic Pacts, whose list is the cache's own, in the cache's order; `pactTask` marks the tasks that award a pact point), else its index; saves hold the string ids (the Wiki name's slug). A league with an `eraCache` shows its tasks' name, description, category and area as that cache has them (`categorySource: \"era\"`); otherwise `category` is the cache's where the current league's task table (118) has the task by name, else a rule in the generator (`categorySource`). `points` are the league's tier points; a league with its own `tiers` (Shattered Relics) numbers its tiers by that list, the others by the top-level `tiers`; `areas` the client's area enum (3412) ids by the Wiki's region names. `trigger` is a derived, verified award trigger (docs/leagues.md lists the kinds); tasks without one await a mapping in league-task-triggers.json.",
     points: Object.fromEntries(LEAGUES.map((league) => [league.type, league.points])),
     tiers: TIER_NAMES.slice(1),
     categories: CATEGORY_NAMES,
@@ -2880,9 +2900,11 @@ async function main() {
     const eraId = era ? eraIds(league, era, areas) : undefined;
     const fromEra = { name: 0, description: 0, area: 0, category: 0 };
     for (const [index, row] of wikiRows.entries()) {
-      const tier = TIERS[row.tier];
+      const tier = tierOf(league, row.tier);
       if (!tier) throw new Error(`${league.key}: unknown tier "${row.tier}" on ${row.name}`);
-      if (!(row.region in areas)) throw new Error(`${league.key}: unknown region "${row.region}" on ${row.name}`);
+      // A page without regions (Shattered Relics had none) leaves the area to the era cache below.
+      const fromEraAlone = row.region === "" && league.era !== undefined;
+      if (!fromEraAlone && !(row.region in areas)) throw new Error(`${league.key}: unknown region "${row.region}" on ${row.name}`);
       if (seenIds.has(row.id)) duplicateWikiIds.push(`${row.id}: "${seenIds.get(row.id)}" and "${plain(row.name)}"`);
       seenIds.set(row.id, plain(row.name));
       const name = plain(row.name);
@@ -2892,7 +2914,7 @@ async function main() {
       const fromCache = cache.get(name.toLowerCase());
       const requirements = [plain(row.s), plain(row.other)].filter(Boolean).join("; ");
       const task: Task = {
-        id: slug(name), wikiId: row.id, name, description, tier, points: league.points[tier], area: areas[row.region],
+        id: slug(name), wikiId: row.id, name, description, tier, points: league.points[tier], area: fromEraAlone ? 0 : areas[row.region],
         category: fromCache?.category ?? ruleCategory(name, derived.trigger), categorySource: fromCache ? "cache" : "rule",
         requirements, skills: skillsOf(row.s),
       };
@@ -2916,7 +2938,8 @@ async function main() {
       report.push(`${league.key}: era cache OpenRS2 ${league.era!.openrs2} (${league.era!.date}), ${era.tasks.length} tasks; its text differs from the Wiki's in ${fromEra.name} names and ${fromEra.description} descriptions, its area from the Wiki region's in ${fromEra.area}, its category from the rev 241 list's or the rule's in ${fromEra.category}`);
     }
     // Ids are unique within a league: a repeated name takes its area, then its Wiki id.
-    const regionOf = new Map(tasks.map((task, index) => [task, wikiRows[index].region]));
+    const regionName = (area: number) => Object.keys(areas).find((name) => areas[name] === area) ?? String(area);
+    const regionOf = new Map(tasks.map((task, index) => [task, wikiRows[index].region || regionName(task.area)]));
     for (const [id, group] of groupBy(tasks, (task) => task.id)) {
       if (group.length < 2) continue;
       for (const task of group) task.id = `${id}-${slug(regionOf.get(task)!)}`;
@@ -2929,6 +2952,7 @@ async function main() {
     if (tasks.length > 1984) throw new Error(`${league.key}: ${tasks.length} tasks exceed the client's 1984 completion bits`);
     (output.leagues as Record<string, unknown>)[league.type] = {
       key: league.key, name: league.name, source: `https://oldschool.runescape.wiki/w/${league.page}`,
+      ...(league.tiers ? { tiers: league.tiers } : {}),
       ...(league.era ? { eraCache: { openrs2: league.era.openrs2, date: league.era.date } } : {}), tasks,
     };
     summarise(league, tasks, duplicateWikiIds, unmapped, report);

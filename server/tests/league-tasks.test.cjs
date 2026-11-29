@@ -135,6 +135,8 @@ const levelUp = (player, skill, level) => hooks.onPlayerLevelUp({ player, skill,
 
 test("the catalog is sound: the Wiki's counts and points, unique ids, verified triggers", () => {
   const expected = {
+    // Shattered Relics: six tiers, Beginner first (its own cache's enum 2676).
+    3: { tiers: [61, 158, 314, 330, 336, 61], medium: 5, total: 82695 },
     4: { tiers: [269, 390, 385, 390, 46], medium: 40, total: 145490 },
     5: { tiers: [224, 536, 437, 345, 47], medium: 30, total: 141080 },
     // Demonic Pacts: the cache's own list less its one row not in the league (Equip a Dragon Crossbow).
@@ -158,7 +160,7 @@ test("the catalog is sound: the Wiki's counts and points, unique ids, verified t
   assert.ok(cacheRows.size > 1500, "the cache's task list");
   for (const [type, league] of Object.entries(catalog.leagues)) {
     const { tasks } = league;
-    assert.deepEqual([1, 2, 3, 4, 5].map((tier) => tasks.filter((task) => task.tier === tier).length), expected[type].tiers, `Wiki: ${league.name}'s tasks per tier`);
+    assert.deepEqual(expected[type].tiers.map((_, index) => tasks.filter((task) => task.tier === index + 1).length), expected[type].tiers, `Wiki: ${league.name}'s tasks per tier`);
     assert.equal(tasks.reduce((sum, task) => sum + task.points, 0), expected[type].total, `Wiki: ${league.name}'s total points`);
     assert.equal(tasks.find((task) => task.tier === 2).points, expected[type].medium);
     assert.equal(new Set(tasks.map((task) => task.id)).size, tasks.length, "ids are unique");
