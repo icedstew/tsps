@@ -115,7 +115,10 @@ function castHomeTeleport(event) {
     player.sendMessage("You need to be on a members' world to use this spell.");
     return;
   }
-  const destination = destinationFor(home);
+  // `home-teleport:destination` { player, destination }: content that moves home (a league's) answers with a Location.
+  const moved = { player, destination: null };
+  pluginApi.emitCustomEvent("home-teleport:destination", moved);
+  const destination = moved.destination ?? destinationFor(home);
   if (!core.TeleportHandler.checkReqs(player, destination)) return;
   if (core.CombatFactory.inCombat(player)) {
     player.sendMessage("You can't use this spell during combat.");

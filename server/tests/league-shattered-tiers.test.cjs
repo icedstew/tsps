@@ -201,3 +201,20 @@ test("the Ourania roll never makes an excluded rune, and is unchanged without ex
   const possible = runes.filter((rune, index) => weights[index] > 0 && !excluded.includes(rune.runeId));
   assert.equal(made.size, possible.length, "every other rune still comes up");
 });
+
+test("a new character starts by the Sage in Catherby, and Home Teleport goes there", () => {
+  const player = character("home-new");
+  const home = () => { const query = { player, destination: null }; api.emitCustomEvent("home-teleport:destination", query); return query.destination; };
+  assert.deepEqual([player.getLocation().getX(), player.getLocation().getY()], [2775, 3433]);
+  assert.deepEqual([home().getX(), home().getY(), home().getZ()], [2775, 3433, 0]);
+});
+
+test("a league without a home of its own keeps the world's spawn and the spellbooks' homes", () => {
+  worldLeague = 4;
+  const player = character("home-trl");
+  worldLeague = 3;
+  const query = { player, destination: null };
+  api.emitCustomEvent("home-teleport:destination", query);
+  assert.equal(query.destination, null);
+  assert.notEqual(player.getLocation().getY(), 3433);
+});

@@ -24,6 +24,7 @@ league is confirmed. What we send comes from the cache's client scripts.
 
 | Unknown | What we do |
 | --- | --- |
+| The exact arrival and Home Teleport tile in Catherby, and the home teleport's animation | The tile east of the Sage; the spellbook's usual cast |
 | Fragment drop rates, by XP and by an NPC's hitpoints | Our rates (`fragmentDrops`) |
 | Where miscellaneous fragments come from | Only `::fragment` gives them |
 | How far "near a bank chest" or the Sage reaches | 8 tiles |

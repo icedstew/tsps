@@ -520,6 +520,9 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
   1 / 2 / 3, tiers 4 and 6 a random skilling one; random among those not owned, else one below
   level 3. Characters who already have the points get theirs at login. Not yet: choosing the
   Slayer task (tier 6) and doubled Kourend favour (tier 3).
+- **Home:** a new character starts on the outskirts of Catherby by the Sage, and every spellbook's
+  Home Teleport goes there (Wiki Shattered_Relics_League#Restrictions; leagues.json `home`,
+  `home-teleport:destination`). The arrival tile, beside the Sage, is this server's.
 - **Side panel (736):** the journal's Leagues tab mounts it instead of 656
   (`journal.sidePanelByLeague`). It draws points, tasks and Sage's Renown from varps. Its Info
   button opens the Info panel, Tasks emits `league:open-tasks` for the task list, and Fragments and

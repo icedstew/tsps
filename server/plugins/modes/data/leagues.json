@@ -170,6 +170,8 @@
       "_xp": "Wiki Shattered_Relics_League: 5x; 8x, 12x and 16x from tiers 3, 5 and 7. A tier is a fragment slot (league/ShatteredTiers.LeagueMode.js).",
       "xpMultiplier": { "base": 5, "fromTier": { "3": 8, "5": 12, "7": 16 } },
       "startingLevels": {},
+      "_home": "Wiki Shattered_Relics_League#Restrictions: players begin on the outskirts of Catherby by the Sage (2774, 3433), and every spellbook's Home Teleport goes to Catherby. The Wiki gives no arrival tile: the one east of the Sage is this server's.",
+      "home": { "x": 2775, "y": 3433 },
       "_passives": "Wiki Shattered_Relics_League#Tiers: run energy never drains and clues stack as scroll boxes from tier 2; boosted drops 2x from tier 4 and 3x from tier 6 (league-boosted-drops.json).",
       "passives": {
         "runEnergy": { "fromTier": 2 },

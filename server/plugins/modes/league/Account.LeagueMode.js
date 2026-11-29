@@ -91,6 +91,19 @@ function applyIronman(player) {
   Common.api.emitCustomEvent("ironman:set-mode", { player, mode: Common.data.ironmanMode, handled: false });
 }
 
+/** The league's own home tile (leagues.json `home`), or null where home is the world's. */
+function homeOf(type) {
+  const home = Common.league(type)?.home;
+  return home ? new Common.core.Location(home.x, home.y, home.z ?? 0) : null;
+}
+
+/** `home-teleport:destination` { player, destination }: every spellbook's Home Teleport goes to the league's home. */
+function homeDestination(query) {
+  const type = query?.player ? Common.leagueOf(query.player) : null;
+  const home = type === null ? null : homeOf(type);
+  if (home) query.destination = home;
+}
+
 function login({ player, isNewAccount }) {
   if (!Common.isLeagueProfile(player)) return;
   let type = Common.leagueOf(player);
@@ -100,6 +113,8 @@ function login({ player, isNewAccount }) {
     if (isNewAccount) {
       applyStartingLevels(player, type);
       giveStarterKit(player, type);
+      const home = homeOf(type);
+      if (home) player.moveTo(home);
     }
     Common.api.emitCustomEvent("league:joined", { player, league: type });
   }
@@ -138,6 +153,7 @@ function experienceRate(event) {
 }
 
 module.exports = function attach(api) {
+  api.onCustomEvent("home-teleport:destination", homeDestination);
   api.persistAttribute(Common.LEAGUE_TYPE_ATTRIBUTE);
   api.onPlayerLogin(login);
   api.onCustomEvent("league:profile", profile);
