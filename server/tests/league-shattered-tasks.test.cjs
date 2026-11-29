@@ -129,6 +129,15 @@ test("a five-tier league keeps the cache's tier dropdown and icons", () => {
   assert.equal(enumOf(player, 2674), undefined);
 });
 
+test("the side panel's Tasks button (league:open-tasks) opens the list with rows to the task count", () => {
+  const player = character("sr-open");
+  const payloads = player.sent.content.length;
+  api.emitCustomEvent("league:open-tasks", { player });
+  assert.equal(player.sent.content.length, payloads + 1, "the list's rows are sent again");
+  const { group, rows } = list.interface;
+  assert.ok(player.sent.flags.some(([id, from, to]) => id === uid(group, rows) && from === 0 && to === III.tasks.length));
+});
+
 test("every tier fits the client: the filter varbit and the dropdown's click slots", () => {
   const varbit = CacheDefinitions.getVarbit(list.filters.tier.varbit);
   assert.ok((1 << (varbit.endBit - varbit.startBit + 1)) > TIERS.length, "league_task_filter_tier holds 0-6");
