@@ -5,6 +5,7 @@
  * (Fragments.setTier). They hear the skills' own events: `skills:produced` and
  * `skills:actions-per-cycle` (the make-X loops, by `kind`), `herblore:mix`, `runecrafting:success`,
  * `construction:materials`, `magic:enchant-pieces`, `magic:spell-batch`, `magic:alchemy-policy`,
+ * `runecrafting:ourania-runes`,
  * and `league:fragment-tick` for Unchained Talent's boost.
  */
 const Common = require("./Common.LeagueMode");
@@ -192,6 +193,15 @@ function alchemy(policy) {
   if (percent !== null && policy.coins > 0) policy.coins = Math.floor((policy.coins * (100 + percent)) / 100);
 }
 
+// ---- Rune Escape ----
+
+/** The Ourania Altar's low runes the fragment's level keeps out: mind, then body too, then the elemental four too. */
+function runeEscape(request) {
+  const { fragment, excluded } = effects().runeEscape;
+  const level = Fragments.equippedLevel(request.player, fragment);
+  for (const names of excluded.slice(0, level)) request.excluded.push(...names.map((name) => core().ItemIdentifiers[name]));
+}
+
 // ---- Unchained Talent ----
 
 /** Every tick: the non-combat skills at least `boost` over their level while the set is on; back to their level once it is off. */
@@ -221,6 +231,7 @@ module.exports = function attach(api) {
   api.onCustomEvent("magic:spell-batch", spinFlax);
   api.onCustomEvent("magic:alchemy-policy", alchemy);
   api.onCustomEvent("league:fragment-tick", unchainedTalent);
+  api.onCustomEvent("runecrafting:ourania-runes", runeEscape);
 };
 
-module.exports._test = { allAtOnce, produced, mix, moreRunes, keepPlanks, enchantPieces, spinFlax, alchemy, unchainedTalent };
+module.exports._test = { allAtOnce, produced, mix, moreRunes, keepPlanks, enchantPieces, spinFlax, alchemy, unchainedTalent, runeEscape };

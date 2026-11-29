@@ -171,3 +171,33 @@ test("another league's characters get none of it", () => {
   assert.equal(given(player).length, 0);
   assert.equal(Passives.passive(player, "scrollBoxes"), null, "no relic chosen");
 });
+
+test("Rune Escape keeps the Ourania Altar's low runes out by level: mind, then body, then the elemental four", () => {
+  const player = character("rune-escape");
+  const { FRAGMENTS_ATTRIBUTE, SLOTS_ATTRIBUTE } = Fragments._test;
+  const { ItemIdentifiers } = PluginManager.getCoreApi();
+  const excluded = () => { const query = { player, excluded: [] }; api.emitCustomEvent("runecrafting:ourania-runes", query); return query.excluded; };
+  assert.deepEqual(excluded(), [], "not equipped");
+  const expected = [["MIND_RUNE"], ["MIND_RUNE", "BODY_RUNE"], ["MIND_RUNE", "BODY_RUNE", "AIR_RUNE", "WATER_RUNE", "EARTH_RUNE", "FIRE_RUNE"]];
+  // Script 5789's level XP: 1, 2,000 and 8,000.
+  for (const [index, xp] of [1, 2000, 8000].entries()) {
+    player.setAttribute(FRAGMENTS_ATTRIBUTE, { 48: xp });
+    player.setAttribute(SLOTS_ATTRIBUTE, [48]);
+    assert.deepEqual(excluded(), expected[index].map((name) => ItemIdentifiers[name]), `level ${index + 1}`);
+  }
+});
+
+test("the Ourania roll never makes an excluded rune, and is unchanged without exclusions", () => {
+  const Runecrafting = require("../plugins/skills/Runecrafting.plugin.js")._test;
+  Runecrafting.initialize(api);
+  const runes = Runecrafting.ouraniaRunes();
+  const excluded = runes.slice(0, 3).map((rune) => rune.runeId);
+  const weights = Runecrafting.ouraniaWeights(99);
+  assert.equal(Runecrafting.ouraniaOdds(weights, []).weights, weights);
+  const odds = Runecrafting.ouraniaOdds(weights, excluded);
+  const made = new Set();
+  for (let roll = 0; roll < odds.rolls; roll++) made.add(Runecrafting.rollOuraniaRune(odds, () => roll / odds.rolls).runeId);
+  for (const id of excluded) assert.ok(!made.has(id), `rune ${id}`);
+  const possible = runes.filter((rune, index) => weights[index] > 0 && !excluded.includes(rune.runeId));
+  assert.equal(made.size, possible.length, "every other rune still comes up");
+});

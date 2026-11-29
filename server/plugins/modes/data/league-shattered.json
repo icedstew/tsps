@@ -311,6 +311,7 @@
     "mixologist": { "fragment": 43, "secondarySavePercent": [20, 50, 100] },
     "justDruid": { "fragment": 44, "kinds": ["clean"] },
     "rootyTooty": { "fragment": 47 },
+    "runeEscape": { "fragment": 48, "excluded": [["MIND_RUNE"], ["BODY_RUNE"], ["AIR_RUNE", "WATER_RUNE", "EARTH_RUNE", "FIRE_RUNE"]] },
     "theAlchemist": { "set": 2, "actions": 28, "batch": { "COOKING": ["cook"], "HERBLORE": ["clean", "mix"] } },
     "theCraftsman": {
       "set": 4,

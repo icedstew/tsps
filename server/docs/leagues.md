@@ -627,6 +627,9 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
   Rumple-Bow-String `magic:spell-batch` (Spin Flax) and Alchemaniac `magic:alchemy-policy` (High
   Alchemy only, by the policy's new `high`).
 
+- **Rune Escape:** the Ourania Altar asks `runecrafting:ourania-runes` for runes to keep out of
+  its roll: mind at level 1, body too at 2, the four elemental runes too at 3 (Wiki /Fragments).
+  The other runes keep their odds relative to each other (ours: the Wiki doesn't say).
 - **Skilling effects** (`league/FragmentSkilling.LeagueMode.js`, data `skillingEffects`): the
   skilling fragments and Clued In. Praying Respects buries and scatters the remains a kill drops
   through Prayer's own `prayer:bury` (which now scatters demonic ashes too) at 50/100/200% of their
@@ -734,7 +737,7 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
   server's, said once per boss every few seconds.
 
 Not yet: Barbarian Assault's honour points and the Rogues' Den safe, which this server
-doesn't have; Rune Escape's fragment effect (the Ourania Altar itself is implemented); Plank
+doesn't have; Plank
 Stretcher outside a house build, as Mahogany Homes; the ranged weapons' own charges, which
 no hook reports; the league's waystone objects themselves (only the portable one's teleports
 are here); The Alchemist's wine batching (wine making exists, but its `make` loop is not among

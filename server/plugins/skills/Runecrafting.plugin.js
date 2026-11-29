@@ -387,8 +387,16 @@ function ouraniaWeights(level) {
   return weights;
 }
 
-function rollOuraniaRune(weights) {
-  let roll = Math.floor(Math.random() * OURANIA_DATA.rolls);
+/** The weights with the excluded runes (item ids) taken out, and the number of rolls left among the rest. */
+function ouraniaOdds(weights, excluded) {
+  if (!excluded?.length) return { weights, rolls: OURANIA_DATA.rolls };
+  const open = weights.map((weight, index) => (excluded.includes(OURANIA_RUNES[index].runeId) ? 0 : weight));
+  const rolls = open.reduce((sum, weight) => sum + weight, 0);
+  return rolls > 0 ? { weights: open, rolls } : { weights, rolls: OURANIA_DATA.rolls };
+}
+
+function rollOuraniaRune({ weights, rolls }, random = Math.random) {
+  let roll = Math.floor(random() * rolls);
   for (let index = 0; index < weights.length; index++) {
     roll -= weights[index];
     if (roll < 0) return OURANIA_RUNES[index];
@@ -414,7 +422,10 @@ function craftOurania(player) {
     return;
   }
 
-  const weights = ouraniaWeights(player.getSkillManager().getCurrentLevel(Skill.RUNECRAFTING));
+  // `runecrafting:ourania-runes` { player, excluded: [rune item ids] }: runes content keeps out of the roll.
+  const runes = { player, excluded: [] };
+  pluginApi.emitCustomEvent("runecrafting:ourania-runes", runes);
+  const odds = ouraniaOdds(ouraniaWeights(player.getSkillManager().getCurrentLevel(Skill.RUNECRAFTING)), runes.excluded);
   const diary = ardougneMediumComplete(player);
   // Roll and simulate the whole batch before spending essence, including diary bonus runes.
   const preview = new pluginApi.core.Inventory(player).setItems(inventory.getCopiedItems());
@@ -422,7 +433,7 @@ function craftOurania(player) {
   for (const essence of essences) {
     while (preview.contains(essence.id)) {
       preview.deleted(essence.id, 1, false);
-      const rune = rollOuraniaRune(weights);
+      const rune = rollOuraniaRune(odds);
       const amount = diary && Math.random() * 100 < rune.extraChance ? 2 : 1;
       const output = new Item(rune.runeId, amount);
       if (preview.getAddableAmount(output) < amount) {
@@ -1140,6 +1151,7 @@ function describeTeleports({ list }) {
 }
 
 module.exports = {
+  _test: { ouraniaOdds, rollOuraniaRune, ouraniaWeights, initialize, ouraniaRunes: () => OURANIA_RUNES },
   name: "Runecrafting",
   description: "Runecrafting: entering altars with talismans or tiaras, crafting runes, binding tiaras, the Blood, Soul and Dark Altars, dark essence fragments, swampbark and bloodbark infusion, and exit portals.",
   register(api) {
