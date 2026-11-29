@@ -88,6 +88,13 @@ function onSummary(request) {
   const done = Progress.completedTasks(player);
   request.completed = done.length;
   request.speed = done.filter((task) => task.type === Data.TYPE.SPEED).length;
+  // Per tier, by name: how many are done of how many the tier has.
+  const cap = Progress.teamCap(player);
+  const all = [...Data.tasks().values()].filter((task) => !Progress.excused(task, cap));
+  request.tiers = Object.fromEntries(Data.tiers().map((tier) => [tier.name.toLowerCase(), {
+    done: done.filter((task) => task.tier === tier.tier).length,
+    total: all.filter((task) => task.tier === tier.tier).length,
+  }]));
   request.monsters = [...Data.monsters().values()]
     .filter((monster) => monster.tasks.length > 0 && Progress.monsterCount(player, monster) === monster.tasks.length)
     .map((monster) => monster.name);

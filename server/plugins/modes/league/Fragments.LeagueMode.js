@@ -12,6 +12,8 @@
  *   "league:open-fragments" { player }            opens the screen
  *   "league:fragment-level" { player, id } -> level   (0 unless equipped)
  *   "league:fragments-changed" { player }        after Equip, Unequip or Unequip all changes the slots
+ *   "league:fragment-levelled" { player }        after a fragment is found or gains a level
+ *   "league:fragment-progress" { player } -> { activeSets, maxed, total }
  */
 const Common = require("./Common.LeagueMode");
 const { FLAG_OP1, FLAG_OP2 } = require("../../interface/widgetGroup");
@@ -111,6 +113,7 @@ function grant(request) {
   const xp = owned(player);
   player.setAttribute(FRAGMENTS_ATTRIBUTE, { ...xp, [id]: Math.min(maxXp(), Math.max(Number(xp[id]) || 0, Number(request.xp) || 1)) });
   sendFragments(player);
+  levelled(player);
 }
 
 // ---- Fragment XP, levels and sets ----
@@ -218,7 +221,22 @@ function award(player, id) {
   const now = had > 0 ? Math.min(maxXp(), had + data.fragmentXp.duplicate) : data.fragmentXp.levels[0];
   player.setAttribute(FRAGMENTS_ATTRIBUTE, { ...xp, [id]: now });
   sendFragments(player);
+  if (levelOf(now) !== levelOf(had)) levelled(player);
   return { duplicate: had > 0 };
+}
+
+function levelled(player) {
+  Common.api.emitCustomEvent("league:fragment-levelled", { player });
+}
+
+/** `league:fragment-progress`: set effects active now, fragments at the last level, and how many there are. */
+function progressQuery(request) {
+  const { player } = request ?? {};
+  if (!isShattered(player)) return;
+  readSetPieces();
+  request.activeSets = [...setPieces.keys()].filter((set) => setTier(player, set) > 0).length;
+  request.maxed = [...ids()].filter((id) => xpOf(player, id) >= maxXp()).length;
+  request.total = ids().size;
 }
 
 /** Whether a fragment can still be found: not owned yet, or owned below the last level. */
@@ -244,7 +262,9 @@ function experienceGained({ player }) {
     changed = true;
   }
   if (!changed) return;
+  const levels = equipped.map((id) => ownedLevel(player, id)).join();
   player.setAttribute(FRAGMENTS_ATTRIBUTE, xp);
+  if (equipped.map((id) => ownedLevel(player, id)).join() !== levels) levelled(player);
   const sender = player.getPacketSender();
   for (const id of equipped) sender.sendVarbit(config().xpVarbitBase + id - 1, Math.min(0xffff, Number(xp[id]) || 0));
 }
@@ -380,6 +400,7 @@ module.exports = function attach(api) {
   api.persistAttribute(FRAGMENTS_ATTRIBUTE, {});
   api.persistAttribute(SLOTS_ATTRIBUTE, []);
   api.onCustomEvent("league:grant-fragment", grant);
+  api.onCustomEvent("league:fragment-progress", progressQuery);
   api.onCustomEvent("league:open-fragments", open);
   api.onCustomEvent("league:login", login);
   api.onCustomEvent("league:fragment-level", levelQuery);

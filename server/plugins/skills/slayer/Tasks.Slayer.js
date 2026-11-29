@@ -375,7 +375,7 @@ function setTask(player, master, entry, bossId, area, chosenModifier, random, ch
   if (master.id === KRYSTILIA && State.varbit(player, "wilderness_master_warning") === 0) {
     State.setVarbit(player, "wilderness_master_warning", 1);
   }
-  api.emitCustomEvent("slayer:task-assigned", { player, master: master.id, task: task.name, taskId: entry.task.id });
+  api.emitCustomEvent("slayer:task-assigned", { player, master: master.id, masterName: master.names[0], task: task.name, taskId: entry.task.id });
   return { task, amount };
 }
 

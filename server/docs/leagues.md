@@ -2009,6 +2009,12 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
   region table. Its overlay entries are the other leagues' hand-mapped triggers for tasks of the
   same name and description (without their area-map conditions, except where only one place has
   the subject); "Steal 10 Artefacts" keeps its own count.
+  Its other hand-mapped tasks use two kinds of their own, `fragment-sets { count }` (set effects
+  active at once) and `fragments-maxed { count | all }` (fragments at level 3), checked by
+  `Fragments.LeagueTasks.js` through `league:fragment-progress` on `league:fragments-changed`,
+  `league:fragment-levelled` and at login. `ca-count` takes `combatTier` (that tier's
+  achievements; `all` for every one), `slayer:task-assigned` carries `masterName`, and the
+  Leagues tab's click emits `league:menu-opened`.
 - **Demonic Pacts' catalog is the cache's own list** (`fromCache: true`): this cache (rev 241) is
   the Demonic Pacts cache, so its task enum 5950 and table 118 rows are that league's. The
   generator reads them in position order: name, description, tier, area and category as the client

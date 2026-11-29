@@ -174,6 +174,8 @@ test("each tier's award pays that tier's renown", () => {
 const npc = (name) => ({ getCurrentDefinition: () => ({ getName: () => name }), getMaxHitpoints: () => 10 });
 const kill = (player, name, x, y) => hooks.onNpcDeath({ killer: player, npc: npc(name), npcId: 0, location: { x, y, z: 0 } });
 const done = (player, id) => Object.hasOwn(player.getAttribute("league:tasks") ?? {}, id);
+/** The id of the task with this description (each used here is on one task). */
+const taskId = (description) => III.tasks.find((task) => task.description === description).id;
 
 test("a task naming a region counts only there, though this league locks no areas", () => {
   const player = character("sr-region");
@@ -205,4 +207,74 @@ test("the hand-mapped Shattered Relics triggers name its own tasks, with no regi
     assert.equal(trigger.area, undefined, id);
   }
   assert.equal(overlay["steal-10-artefacts"].count, 10);
+});
+
+const mastersFile = require("../plugins/skills/data/slayer-masters.json").masters;
+const overlayIII = require("../plugins/modes/data/league-task-triggers.json")["3"];
+
+test("coverage floor: at least 1,063 of the 1,260 tasks have a trigger", () => {
+  const mapped = III.tasks.filter((task) => task.trigger || overlayIII[task.id]);
+  assert.ok(mapped.length >= 1063, String(mapped.length));
+});
+
+test("slayer assignment tasks name real masters, and fire for theirs only", () => {
+  const names = new Set(Object.values(mastersFile).map((master) => master.names[0]));
+  for (const trigger of Object.values(overlayIII)) {
+    if (trigger.event !== "slayer:task-assigned" || !trigger.where) continue;
+    for (const name of [].concat(trigger.where.masterName)) assert.ok(names.has(name), name);
+  }
+  const player = character("sr-slayer");
+  api.emitCustomEvent("slayer:task-assigned", { player, masterName: "Turael" });
+  assert.ok(done(player, "receive-a-slayer-task"));
+  assert.equal(done(player, taskId("Receive a Slayer Task from Vannaka in Edgeville Dungeon.")), false);
+  api.emitCustomEvent("slayer:task-assigned", { player, masterName: "Vannaka" });
+  assert.ok(done(player, taskId("Receive a Slayer Task from Vannaka in Edgeville Dungeon.")));
+});
+
+test("Open the Leagues Menu completes when the Leagues tab is opened", () => {
+  const player = character("sr-menu");
+  const id = taskId("Open the Leagues Menu found within the Journal Panel.");
+  assert.equal(done(player, id), false);
+  hooks[`button:${uid(629, 34)}`]({ player });
+  assert.ok(done(player, id));
+});
+
+test("a Combat Achievement count asks for that tier's own achievements; all of a tier needs every one", () => {
+  let easy = { done: 4, total: 6 };
+  custom["combat-achievements:summary"] = [(query) => { query.completed = 50; query.speed = 0; query.monsters = []; query.tiers = { easy, hard: { done: 0, total: 9 } }; }];
+  const player = character("sr-ca");
+  const five = taskId("Complete 5 Easy Combat Achievements.");
+  const every = taskId("Complete all Easy Combat Achievements.");
+  api.emitCustomEvent("combat-achievements:completed", { player });
+  assert.equal(done(player, five), false, "4 of the tier, 50 in all");
+  assert.equal(done(player, taskId("Complete a Hard Combat Achievement.")), false);
+  easy = { done: 5, total: 6 };
+  api.emitCustomEvent("combat-achievements:completed", { player });
+  assert.equal(done(player, five), true);
+  assert.equal(done(player, every), false);
+  easy = { done: 6, total: 6 };
+  api.emitCustomEvent("combat-achievements:completed", { player });
+  assert.equal(done(player, every), true);
+  delete custom["combat-achievements:summary"];
+});
+
+test("fragment tasks: a set active, then a fragment at the last level", () => {
+  const player = character("sr-fragments");
+  const Fragments = require("../plugins/modes/league/Fragments.LeagueMode");
+  const { FRAGMENTS_ATTRIBUTE, SLOTS_ATTRIBUTE } = Fragments._test;
+  const oneSet = taskId("Fully activate 1 Set Effect with your equipped Fragments.");
+  const oneMax = taskId("Achieve the maximum level on 1 Fragment.");
+  // Two fragments sharing a set, which needs two pieces (Fast Metabolism, set 8).
+  const pair = [...Fragments.allDefinitions()].filter(([, fragment]) => fragment.sets.includes(8)).map(([id]) => id).slice(0, 2);
+  player.setAttribute(FRAGMENTS_ATTRIBUTE, Object.fromEntries(pair.map((id) => [id, 1])));
+  player.setAttribute(SLOTS_ATTRIBUTE, [pair[0]]);
+  api.emitCustomEvent("league:fragments-changed", { player });
+  assert.equal(done(player, oneSet), false, "one piece");
+  player.setAttribute(SLOTS_ATTRIBUTE, pair);
+  api.emitCustomEvent("league:fragments-changed", { player });
+  assert.equal(done(player, oneSet), true);
+  assert.equal(done(player, oneMax), false);
+  api.emitCustomEvent("league:grant-fragment", { player, id: pair[0], xp: 8000 });
+  assert.equal(done(player, oneMax), true);
+  assert.equal(done(player, taskId("Obtain all Fragments, then level them all to their maximum.")), false);
 });

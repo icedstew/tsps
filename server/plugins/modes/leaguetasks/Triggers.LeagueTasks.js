@@ -202,7 +202,10 @@ function checkAchievements(player) {
       Common.api.emitCustomEvent("combat-achievements:tier", query);
       reached = query.unlocked === true;
     } else if (trigger.kind === "ca-count") {
-      reached = (trigger.type === "speed" ? summary.speed : summary.completed) >= trigger.count;
+      // With a `combatTier`, that tier's achievements; `all`: every one the tier has.
+      const tier = trigger.combatTier ? summary.tiers?.[trigger.combatTier] : null;
+      if (trigger.combatTier) reached = tier !== undefined && tier !== null && tier.total > 0 && tier.done >= (trigger.all ? tier.total : trigger.count);
+      else reached = (trigger.type === "speed" ? summary.speed : summary.completed) >= trigger.count;
     } else if (trigger.kind === "ca-bosses") {
       reached = finished.size >= trigger.count;
     } else if (trigger.kind === "ca-boss") {

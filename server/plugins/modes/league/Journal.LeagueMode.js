@@ -40,6 +40,8 @@ function openLeagueTab({ player }) {
   const sender = player.getPacketSender();
   sender.sendSubInterface(uid(journal.group, journal.container), panel);
   sender.sendVarbit(varbits.journalTab, journal.tabIndex);
+  // `league:menu-opened` { player }: the Leagues panel is up (the task "Open the Leagues Menu").
+  Common.api.emitCustomEvent("league:menu-opened", { player });
   if (panel !== journal.sidePanel) return true;
   panelOpen.add(player);
   fillPanel(player);
