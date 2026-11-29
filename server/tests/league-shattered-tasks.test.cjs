@@ -199,12 +199,12 @@ test("every region-bound trigger names a region of the map table", () => {
   for (const task of bound) assert.ok(ids.has(task.trigger.area), `${task.id}: ${task.trigger.area}`);
 });
 
-test("the hand-mapped Shattered Relics triggers name its own tasks, with no region of a locking league left on shared ones", () => {
+test("the hand-mapped Shattered Relics triggers name its own tasks, and any region is one of the map table's", () => {
   const overlay = require("../plugins/modes/data/league-task-triggers.json")["3"];
   const ids = new Set(III.tasks.map((task) => task.id));
   for (const [id, trigger] of Object.entries(overlay)) {
     assert.ok(ids.has(id), id);
-    assert.equal(trigger.area, undefined, id);
+    if (trigger.area !== undefined) assert.ok(Object.hasOwn(require("../plugins/modes/data/league-areas.json").areas, trigger.area), `${id}: ${trigger.area}`);
   }
   assert.equal(overlay["steal-10-artefacts"].count, 10);
 });
@@ -212,9 +212,9 @@ test("the hand-mapped Shattered Relics triggers name its own tasks, with no regi
 const mastersFile = require("../plugins/skills/data/slayer-masters.json").masters;
 const overlayIII = require("../plugins/modes/data/league-task-triggers.json")["3"];
 
-test("coverage floor: at least 1,063 of the 1,260 tasks have a trigger", () => {
+test("coverage floor: at least 1,088 of the 1,260 tasks have a trigger", () => {
   const mapped = III.tasks.filter((task) => task.trigger || overlayIII[task.id]);
-  assert.ok(mapped.length >= 1063, String(mapped.length));
+  assert.ok(mapped.length >= 1088, String(mapped.length));
 });
 
 test("slayer assignment tasks name real masters, and fire for theirs only", () => {

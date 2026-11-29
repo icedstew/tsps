@@ -46,12 +46,14 @@ league is confirmed. What we send comes from the cache's client scripts.
 | Make a 4 dose potion (with an Amulet of Chemistry or Mixologist) | The Amulet of Chemistry's extra dose; whether a Mixologist potion counts is untested |
 | Defeat a Scarab Mage in the Sophanem Dungeon | Any Scarab Mage |
 | Receive a Slayer Task from a master "in" a place | That master anywhere |
+| "…in Lumbridge" | Anywhere in Misthalin |
+| A pickpocket, theft or kill "in" a place only that subject lives in (H.A.M. members, the Tea Stall, Fossil Island wyverns, Fenkenstrain's Experiments, Ghasts) | The subject anywhere |
 | Combat Achievement counts, and "all" of a tier | The achievements this cache has, which include ones added after 2022, so "all" of a tier is more than in 2022 |
 | Complete a lap of any Rooftop Agility Course | The nine rooftop courses (not the Gnome Stronghold's) |
 
 ## Tasks nothing completes yet
 
-About 196 of 1,260 (`yarn generate:league-tasks` lists the unmapped kill tasks).
+About 172 of 1,260 (`yarn generate:league-tasks` lists the unmapped kill tasks).
 
 ## Content with nothing to build from
 
