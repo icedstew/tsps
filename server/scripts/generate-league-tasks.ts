@@ -326,6 +326,11 @@ function questNames(): Map<string, string> {
     if (!file.endsWith(".js")) continue;
     const source = fs.readFileSync(path.join(QUESTS_DIR, file), "utf8");
     for (const match of source.matchAll(/^\s+name: "([^"]+)",?\s*$/gm)) names.set(plainName(match[1]), match[1]);
+    // A quest that names itself by a constant (`name: PAGE`, with `const PAGE = "..."`).
+    for (const [, constant] of source.matchAll(/^\s+name: ([A-Z][A-Z0-9_]*),?\s*$/gm)) {
+      const value = new RegExp(`^\\s*const ${constant} = "([^"]+)"`, "m").exec(source)?.[1];
+      if (value) names.set(plainName(value), value);
+    }
   }
   return names;
 }
