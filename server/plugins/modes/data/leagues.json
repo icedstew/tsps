@@ -172,11 +172,12 @@
       "startingLevels": {},
       "_home": "Wiki Shattered_Relics_League#Restrictions: players begin on the outskirts of Catherby by the Sage (2774, 3433), and every spellbook's Home Teleport goes to Catherby. The Wiki gives no arrival tile: the one east of the Sage is this server's.",
       "home": { "x": 2775, "y": 3433 },
-      "_passives": "Wiki Shattered_Relics_League#Tiers: run energy never drains and clues stack as scroll boxes from tier 2; boosted drops 2x from tier 4 and 3x from tier 6 (league-boosted-drops.json).",
+      "_passives": "Wiki Shattered_Relics_League#Tiers: run energy never drains and clues stack as scroll boxes from tier 2; boosted drops 2x from tier 4 and 3x from tier 6 (league-boosted-drops.json); from tier 6 the Slayer task is chosen, the same one again if wished.",
       "passives": {
         "runEnergy": { "fromTier": 2 },
         "scrollBoxes": { "fromTier": 2 },
-        "dropRate": { "fromTier": { "4": 2, "6": 3 } }
+        "dropRate": { "fromTier": { "4": 2, "6": 3 } },
+        "slayerChoice": { "fromTier": 6 }
       }
     },
     "4": {

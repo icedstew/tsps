@@ -6,7 +6,8 @@
  * effects live where the game decides them: running's energy drain (the drain modifier), the
  * combat skills' XP (the can-gain-experience hook), minigame points (`minigame:points`, asked by
  * each minigame as it awards them), Slayer task points and superiors (`slayer:task-reward`,
- * `slayer:superior-spawn`, asked by the Slayer plugin) and clue scrolls dropping as scroll boxes
+ * `slayer:superior-spawn`, asked by the Slayer plugin), choosing the Slayer task
+ * (`slayer:task-offer`) and clue scrolls dropping as scroll boxes
  * (`treasure-trails:scroll-boxes`, asked by ClueCapacity). The drop boost is
  * BoostedDrops.LeagueMode.js.
  */
@@ -78,6 +79,14 @@ function superiorSpawn(request) {
   request.chance = Math.min(request.chance, slayer.superiorChance);
 }
 
+/** `slayer:task-offer`: any of the master's tasks, with his own kill count, the same one again if wished. */
+function slayerChoice(request) {
+  if (!request?.player || !passive(request.player, "slayerChoice")) return;
+  request.choices = Number.POSITIVE_INFINITY;
+  request.amount = "rolled";
+  request.boss = true;
+}
+
 /** `treasure-trails:scroll-boxes` { player, unlocked, capacity }: every clue drops as a stackable scroll box, without a limit. */
 function scrollBoxes(request) {
   if (!request?.player || !passive(request.player, "scrollBoxes")) return;
@@ -93,6 +102,7 @@ module.exports = function attach(api) {
   api.onCustomEvent("slayer:task-reward", slayerTaskReward);
   api.onCustomEvent("slayer:superior-spawn", superiorSpawn);
   api.onCustomEvent("treasure-trails:scroll-boxes", scrollBoxes);
+  api.onCustomEvent("slayer:task-offer", slayerChoice);
 };
 
 module.exports.passive = passive;

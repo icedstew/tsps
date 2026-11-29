@@ -218,3 +218,12 @@ test("a league without a home of its own keeps the world's spawn and the spellbo
   assert.equal(query.destination, null);
   assert.notEqual(player.getLocation().getY(), 3433);
 });
+
+test("from tier 6 a Slayer master offers every task, with his own kill count; below it none", () => {
+  const player = character("tier-slayer");
+  const offer = () => { const query = { player, choices: 0, amount: null, boss: false }; api.emitCustomEvent("slayer:task-offer", query); return query; };
+  reach(player, 3000);
+  assert.equal(offer().choices, 0, "tier 5");
+  reach(player, 7500);
+  assert.deepEqual([offer().choices, offer().amount, offer().boss], [Number.POSITIVE_INFINITY, "rolled", true]);
+});

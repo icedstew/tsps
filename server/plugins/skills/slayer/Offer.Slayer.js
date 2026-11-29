@@ -1,13 +1,15 @@
 "use strict";
 
 /**
- * A choice of tasks with a kill count the player picks, where content offers one in place of a
- * master's assignment (Demonic Pacts' Culling Spree relic, Wiki: Culling_Spree_(Demonic_Pacts_League)).
+ * A choice of tasks, where content offers one in place of a master's assignment: with a kill count
+ * the player types (Demonic Pacts' Culling Spree relic, Wiki: Culling_Spree_(Demonic_Pacts_League)),
+ * or any of the master's tasks with the master's own rolled count (`amount: "rolled"`, `choices`
+ * Infinity: Shattered Relics' tier 6, listed by name).
  *
  * `slayer:task-offer` { player, master, wilderness, choices: 0, amount: null, boss: false, bossAllowed: null }
  * (`wilderness`: Krystilia, whose kills count only in the Wilderness) is asked whenever a master (not Mortimer, who has his own choice: Choice.Slayer.js) would
  * assign. An answer sets `choices` (how many tasks), `amount` ({ min, max }: the kill count the
- * player types), and with `boss` one of the choices is a boss task where the master could assign
+ * player types, or "rolled"), and with `boss` one of the choices is a boss task where the master could assign
  * one (its "Boss" row eligible, so Like a Boss bought), the boss even odds among those the
  * player has the levels for and `bossAllowed(task)` lets through (the relic: in an unlocked area).
  * The other choices are the master's eligible tasks by weight, none twice, never the Boss row.
@@ -45,8 +47,10 @@ function offerFor(player, master) {
   if (!player || !master || master.id === Data.MORTIMER) return null;
   const request = { player, master: master.id, wilderness: master.wilderness === true, choices: 0, amount: null, boss: false, bossAllowed: null };
   api.emitCustomEvent("slayer:task-offer", request);
+  if (!(request.choices > 0)) return null;
+  if (request.amount === "rolled") return request;
   const { min, max } = request.amount ?? {};
-  if (!(request.choices > 0) || !Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) return null;
+  if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) return null;
   return request;
 }
 
@@ -64,6 +68,8 @@ function roll(player, master, offer, random = Math.random) {
     rolled.push({ master: master.id, task: entry.task.id, boss: 0 });
   }
   if (bossId) rolled.push({ master: master.id, task: Data.BOSS_TASK_ID, boss: bossId });
+  // Every task offered: by name, since there is nothing random about which are here.
+  if (offer.choices === Number.POSITIVE_INFINITY) rolled.sort((a, b) => label(a).localeCompare(label(b)));
   return rolled;
 }
 
@@ -127,6 +133,12 @@ function open(player, master, npcId = null, random = Math.random) {
 function pick(player, master, choice) {
   const offer = offerFor(player, master);
   if (!offer || Tasks.current(player) || !stored(player).includes(choice) || !entryFor(player, master, choice)) return;
+  if (offer.amount === "rolled") {
+    const entry = entryFor(player, master, choice);
+    clear(player);
+    say(player, Tasks.assignPicked(player, master, entry, choice.boss, null));
+    return;
+  }
   const { min, max } = offer.amount;
   // acceptsZero/acceptsNegative: 0 or less is out of range and says so, which the client's amount packet would otherwise drop.
   player.setEnteredAmountAction({ acceptsZero: true, acceptsNegative: true, execute: (count) => chosenAmount(player, master, choice, count) });

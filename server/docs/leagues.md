@@ -518,8 +518,10 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
   leagues' unrestricted rows and Global rollers off it). Each new tier gives a fragment once (data
   `tierFragments`): tier 2 Smooth Criminal, tiers 3 / 5 / 7 a random combat fragment of tier
   1 / 2 / 3, tiers 4 and 6 a random skilling one; random among those not owned, else one below
-  level 3. Characters who already have the points get theirs at login. Not yet: choosing the
-  Slayer task (tier 6) and doubled Kourend favour (tier 3).
+  level 3. Characters who already have the points get theirs at login. From tier 6 a Slayer
+  master offers all the tasks he could assign, by name, and the picked one gets his own rolled
+  kill count (`slayer:task-offer`, `amount: "rolled"`; no recording: the chatbox menu is ours,
+  Mortimer keeps his own choice). Not yet: doubled Kourend favour (tier 3).
 - **Home:** a new character starts on the outskirts of Catherby by the Sage, and every spellbook's
   Home Teleport goes there (Wiki Shattered_Relics_League#Restrictions; leagues.json `home`,
   `home-teleport:destination`). The arrival tile, beside the Sage, is this server's.

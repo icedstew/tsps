@@ -451,3 +451,29 @@ test("Konar sends the character only to an area it may enter", () => {
   assert.ok(tally([VARLAMORE, ASGARNIA]).has("in Taverley Dungeon"), "Taverley Dungeon with Asgarnia");
   assert.ok(tally([VARLAMORE, MORYTANIA]).has("in the Slayer Tower"), "the Slayer Tower with Morytania");
 });
+
+test("an offer of every task with a rolled count (Shattered Relics' tier 6): listed by name, no amount asked, repeatable", () => {
+  const every = (request) => { request.choices = Number.POSITIVE_INFINITY; request.amount = "rolled"; request.boss = true; };
+  custom["slayer:task-offer"].push(every);
+  try {
+    const player = character("every", { picks: {} });
+    assignment(player, "Duradel");
+    const labels = offered(menus[0]);
+    const regular = labels.filter((label) => !bossNames().has(label));
+    assert.ok(regular.length > 3, labels.join());
+    assert.deepEqual(labels, [...labels].sort((a, b) => a.localeCompare(b)), "by name");
+    const pick = regular[0];
+    menus[0].entries.find(([label]) => label === pick)[1]();
+    assert.deepEqual(player.sent.prompts, [], "no amount prompt");
+    const task = Tasks.current(player);
+    assert.equal(task.task.displayName, pick);
+    assert.ok(task.count > 0, String(task.count));
+    // Once the task is gone the same one is on offer again.
+    require("../plugins/skills/slayer/State.Slayer").setVarp(player, "slayer_count", 0);
+    assert.equal(Tasks.current(player), null);
+    assignment(player, "Duradel");
+    assert.ok(offered(menus[1]).includes(pick));
+  } finally {
+    custom["slayer:task-offer"].splice(custom["slayer:task-offer"].indexOf(every), 1);
+  }
+});
