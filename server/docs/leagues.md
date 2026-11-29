@@ -2000,7 +2000,7 @@ of LeaguePoints' `league:tasks` (id -> points); the task's points are its tier's
   writes the Wiki's, which Sage's Renown is also keyed by. The Wiki pages give no regions, so every
   area comes from the cache. The client is sent that cache's tier dropdown (enum 2676) and row
   icons (enum 2674, Beginner's sprite 2316) beside the list; `league_task_filter_tier` is 3 bits
-  and the dropdown's seven click slots already cover "All" and six tiers.
+  and the dropdown's seven click slots already cover "All" and six tiers. Checked in the web client: the rows, the dropdown and the Master filter.
 - **Demonic Pacts' catalog is the cache's own list** (`fromCache: true`): this cache (rev 241) is
   the Demonic Pacts cache, so its task enum 5950 and table 118 rows are that league's. The
   generator reads them in position order: name, description, tier, area and category as the client
