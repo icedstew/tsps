@@ -34,6 +34,7 @@ module.exports = {
     require("./league/Fragments.LeagueMode")(api);
     require("./league/FragmentDrops.LeagueMode")(api);
     require("./league/ShatteredTiers.LeagueMode")(api);
+    require("./league/Waystones.LeagueMode")(api);
     require("./league/FragmentEffects.LeagueMode")(api);
     require("./league/FragmentGathering.LeagueMode")(api);
     require("./league/FragmentProduction.LeagueMode")(api);

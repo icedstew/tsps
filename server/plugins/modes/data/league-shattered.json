@@ -216,6 +216,28 @@
   "_fragmentXp": "Wiki /Fragments: \"Gaining any experience in any unlocked skill while the fragment is equipped will gain 1 XP, at a maximum of one per 4 ticks\"; a duplicate gives 500 XP even unequipped. Levels from client script 5789: 1 from 1 XP, 2 from 2,000, 3 from 8,000; a fragment stops at 8,000 and then leaves the drop pool (Wiki).",
   "fragmentXp": { "everyTicks": 4, "perGain": 1, "levels": [1, 2000, 8000], "duplicate": 500 },
 
+  "_waystones": "Wiki Waystone_(Shattered_Relics_League): each waystone's tile and its two locs (Activate, then Teleport), all still in this cache. The facing (0), the menu and the messages are this server's; the landing tiles (sageEffects.waystone.places) are the walkable tile beside each stone.",
+  "waystones": {
+    "locType": 10,
+    "places": [
+      {"name": "Lumbridge", "activate": 43003, "teleport": 43004, "tile": [3233, 3216]},
+      {"name": "Falador", "activate": 43005, "teleport": 43006, "tile": [2968, 3385]},
+      {"name": "Varrock", "activate": 43007, "teleport": 43008, "tile": [3221, 3427]},
+      {"name": "Al Kharid", "activate": 43009, "teleport": 43010, "tile": [3296, 3183]},
+      {"name": "Catherby", "activate": 43011, "teleport": 43012, "tile": [2778, 3434]},
+      {"name": "Ardougne", "activate": 43013, "teleport": 43014, "tile": [2679, 3302]},
+      {"name": "Brimhaven", "activate": 43015, "teleport": 43016, "tile": [2805, 3186]},
+      {"name": "Rellekka", "activate": 43017, "teleport": 43018, "tile": [2659, 3641]},
+      {"name": "Ferox Enclave", "activate": 43019, "teleport": 43020, "tile": [3147, 3638]},
+      {"name": "Canifis", "activate": 43021, "teleport": 43022, "tile": [3498, 3488]},
+      {"name": "Prifddinas", "activate": 43023, "teleport": 43024, "tile": [3267, 6068]},
+      {"name": "Kourend", "activate": 43025, "teleport": 43026, "tile": [1663, 3677]}
+    ],
+    "messages": {
+      "activated": "You activate the waystone.",
+      "none": "You have not activated any other waystones."
+    }
+  },
   "_tierFragments": "The fragment each tier (a fragment slot) gives, Wiki Shattered_Relics_League#Tiers and /Fragments: tier 2 Smooth Criminal, tiers 3, 5 and 7 a random combat fragment of tiers 1-3, tiers 4 and 6 a random skilling fragment (the cache's skilling category: its Unidentified fragment item). Tier 1's combat fragment is the class choice's. No recording shows the hand-over, so the message is this server's.",
   "tierFragments": {
     "message": "You've received a new fragment: {name}.",
@@ -378,18 +400,18 @@
     "waystone": {
       "wildernessLevel": 20,
       "places": [
-        { "name": "Al Kharid", "tile": [3293, 3163, 0] },
-        { "name": "Ardougne", "tile": [2661, 3301, 0] },
-        { "name": "Brimhaven", "tile": [2758, 3178, 0] },
-        { "name": "Canifis", "tile": [3494, 3485, 0], "quest": "priest_in_peril", "questName": "Priest in Peril" },
-        { "name": "Catherby", "tile": [2809, 3436, 0] },
-        { "name": "Falador", "tile": [2964, 3378, 0] },
-        { "name": "Ferox Enclave", "tile": [3151, 3636, 0] },
-        { "name": "Rellekka", "tile": [2670, 3632, 0] },
-        { "name": "Kourend", "tile": [1643, 3672, 0] },
-        { "name": "Lumbridge", "tile": [3222, 3218, 0] },
-        { "name": "Prifddinas", "tile": [3239, 6076, 0], "quest": "song_of_the_elves", "questName": "Song of the Elves" },
-        { "name": "Varrock", "tile": [3213, 3424, 0] }
+        { "name": "Al Kharid", "tile": [3296, 3182, 0] },
+        { "name": "Ardougne", "tile": [2678, 3302, 0] },
+        { "name": "Brimhaven", "tile": [2805, 3185, 0] },
+        { "name": "Canifis", "tile": [3498, 3487, 0], "quest": "priest_in_peril", "questName": "Priest in Peril" },
+        { "name": "Catherby", "tile": [2777, 3434, 0] },
+        { "name": "Falador", "tile": [2968, 3384, 0] },
+        { "name": "Ferox Enclave", "tile": [3147, 3637, 0] },
+        { "name": "Rellekka", "tile": [2659, 3640, 0] },
+        { "name": "Kourend", "tile": [1663, 3676, 0] },
+        { "name": "Lumbridge", "tile": [3233, 3215, 0] },
+        { "name": "Prifddinas", "tile": [3267, 6067, 0], "quest": "song_of_the_elves", "questName": "Song of the Elves" },
+        { "name": "Varrock", "tile": [3220, 3427, 0] }
       ]
     }
   },

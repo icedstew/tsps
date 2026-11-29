@@ -259,17 +259,17 @@ test("Trailblazer's waystone: the league's twelve waystones in pages, a quest's 
     }
   };
   choose("Varrock");
-  assert.deepEqual(went.at(-1), [3213, 3424, 0]);
+  assert.deepEqual(went.at(-1), [3220, 3427, 0]);
   choose("Prifddinas");
   assert.equal(went.length, 1, "no Song of the Elves, no Prifddinas");
   assert.match(player.messages.at(-1), /Song of the Elves/);
   completedQuests.add("song_of_the_elves");
   choose("Prifddinas");
-  assert.deepEqual(went.at(-1), [3239, 6076, 0]);
+  assert.deepEqual(went.at(-1), [3267, 6067, 0]);
 
   went.allowed = (location, level) => level === 20;
   choose("Ferox Enclave");
-  assert.deepEqual(went.at(-1), [3151, 3636, 0], "asked with Wilderness level 20 as its limit");
+  assert.deepEqual(went.at(-1), [3147, 3637, 0], "asked with Wilderness level 20 as its limit");
 });
 
 test("the core's own teleport tells content where it began as it lands (teleport:landed)", (t) => {

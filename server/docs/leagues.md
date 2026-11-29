@@ -525,6 +525,12 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
 - **Home:** a new character starts on the outskirts of Catherby by the Sage, and every spellbook's
   Home Teleport goes there (Wiki Shattered_Relics_League#Restrictions; leagues.json `home`,
   `home-teleport:destination`). The arrival tile, beside the Sage, is this server's.
+- **Waystones** (`league/Waystones.LeagueMode.js`, data `waystones`; Wiki
+  Waystone_(Shattered_Relics_League)): twelve stones on the Wiki's tiles, with this cache's own
+  locs (43003-43026, an Activate and a Teleport form each). Each character is shown its own (locs
+  owned by the player, removed at logout). Activate turns a stone on for good; Teleport on it
+  lists the other activated ones, in pages past five, with the portable waystone's Wilderness
+  limit. The facing, the menu, the messages and the landing tile beside each stone are ours.
 - **Side panel (736):** the journal's Leagues tab mounts it instead of 656
   (`journal.sidePanelByLeague`). It draws points, tasks and Sage's Renown from varps. Its Info
   button opens the Info panel, Tasks emits `league:open-tasks` for the task list, and Fragments and
@@ -677,7 +683,7 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
   second Teleport-back returns to where the first was used. Home teleports, fairy rings, spirit
   trees and Wilderness obelisks move the player themselves and send the same event. The waystone's Teleport lists the league's twelve
   waystones in pages, not past Wilderness level 20, Canifis needing Priest in Peril and Prifddinas
-  Song of the Elves; the tiles are this server's (the Wiki names only the towns).
+  Song of the Elves; each lands beside that town's stone.
 
 - **Unlocks (733):** skills, bosses and quest packs bought with renown, at the cache's prices for
   skills and bosses. Quest packs have no price in the cache: each pack's varbit holds its price
@@ -744,8 +750,7 @@ rule from the Wiki's Shattered Relics pages. They draw only for league type 3 (v
 Not yet: Barbarian Assault's honour points and the Rogues' Den safe, which this server
 doesn't have; Plank
 Stretcher outside a house build, as Mahogany Homes; the ranged weapons' own charges, which
-no hook reports; the league's waystone objects themselves (only the portable one's teleports
-are here); The Alchemist's wine batching (wine making exists, but its `make` loop is not among
+no hook reports; The Alchemist's wine batching (wine making exists, but its `make` loop is not among
 the set's supported `cook` activities). Fishing has no clue bottles of
 its own, so Message In A Bottle reaches only Hunter's aerial fishing and drift nets for bottles.
 A listed fragment can also be dragged onto a slot (no recording; the cache's drag scripts):

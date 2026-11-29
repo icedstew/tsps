@@ -26,6 +26,7 @@ league is confirmed. What we send comes from the cache's client scripts.
 | --- | --- |
 | The exact arrival and Home Teleport tile in Catherby, and the home teleport's animation | The tile east of the Sage; the spellbook's usual cast |
 | How the tier 6 Slayer task choice looked, and whether a boss task could be picked | A chatbox menu of every task the master could assign; the Boss row offers one rolled boss |
+| Waystones: their facing, interface (the Wiki shows one of their own; its id is unknown), messages, teleport animation and arrival tiles | Facing 0, a chatbox menu, our messages, the usual teleport, the open tile beside each stone |
 | Fragment drop rates, by XP and by an NPC's hitpoints | Our rates (`fragmentDrops`) |
 | Where miscellaneous fragments come from | Only `::fragment` gives them |
 | How far "near a bank chest" or the Sage reaches | 8 tiles |
