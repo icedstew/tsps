@@ -118,7 +118,7 @@ function recordQueenKill(player, { awardPoints = true } = {}) {
   if (!player) return false;
   setQueenKilled(player, true);
   player.setAttribute(data.ATTRIBUTE.QUEEN_KILLS, queenKills(player) + boosted(player, "barbarian-assault-queen-kills", 1));
-  if (awardPoints) addLegacyHonour({ player, points: QUEEN_KILL_HONOUR });
+  if (awardPoints) addLegacyHonour({ player, points: boosted(player, "barbarian-assault", QUEEN_KILL_HONOUR) });
   sync(player);
   return true;
 }

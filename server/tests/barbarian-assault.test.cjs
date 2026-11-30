@@ -716,6 +716,9 @@ test("content's minigame:points reaches the Queen's kill count and her honour bo
     assert.equal(Points.queenKills(player) - kills, 4);
     Points.awardQueen(player, data.ROLE.HEALER);
     assert.equal(Points.honourOf(player) - honour, 380, "four times 80 and three 5s");
+    const unpaid = Points.honourOf(player);
+    Points.recordQueenKill(player);
+    assert.equal(Points.honourOf(player) - unpaid, 320, "a kill outside a match pays four times its 80 too");
   } finally {
     Points.attach(api);
   }
