@@ -18,6 +18,9 @@
  */
 const Common = require("./gridmaster/Common.GridMaster");
 
+/** The mode and what it is built on: the league relics and task engine, diaries and item storage. */
+const FREE_WORLD_PLUGINS = ["GridMaster", "LeagueMode", "AchievementDiaries", "StorageItems"];
+
 module.exports = {
   name: "GridMaster",
   description: "Grid Master: its own character, the 7x7 task grid, tile and line rewards and the mode's rates.",
@@ -28,6 +31,9 @@ module.exports = {
     },
   },
   members: true,
+  // Free-to-play players may play it too, on free worlds, as far as free content reaches (Wiki:
+  // the middle column, three more tiles and the 1,500 total level).
+  freeWorldPlugins: (getPluginConfig) => (getPluginConfig(Common.DATA.config, false) === true ? FREE_WORLD_PLUGINS : []),
   register(api) {
     if (!Common.init(api)) return;
     require("./gridmaster/Account.GridMaster")(api);
