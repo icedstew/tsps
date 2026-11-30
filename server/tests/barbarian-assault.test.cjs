@@ -723,3 +723,26 @@ test("content's minigame:points reaches the Queen's kill count and her honour bo
     Points.attach(api);
   }
 });
+
+test("the wave's closing line names the boosted Honour Points", () => {
+  const boosting = { ...api, emitCustomEvent: (name, request) => { if (name === "minigame:points") request.points *= 4; } };
+  Points.attach({ ...boosting, onCustomEvent() {} });
+  try {
+    for (const wave of [1, 10]) {
+      const { match, players: [player] } = createMatch([data.ROLE.HEALER]);
+      const lines = [];
+      player.sendMessage = (line) => lines.push(line);
+      match.api = boosting;
+      match.wave = wave;
+      match.scoreWave = () => new Map([[player, wave === 10 ? 80 : 20]]);
+      try {
+        match.completeWave(true);
+        assert.ok(lines.includes(`Wave ${wave} complete. You receive ${wave === 10 ? 320 : 80} Honour Points in the Healer role.`), lines.join(" | "));
+      } finally {
+        match.finish(false);
+      }
+    }
+  } finally {
+    Points.attach(api);
+  }
+});
