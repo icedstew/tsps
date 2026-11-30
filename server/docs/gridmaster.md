@@ -34,7 +34,8 @@ account's Grid Master character, saved apart from its other characters. `::grid`
 Units are in `plugins/modes/gridmaster/`; numbers and names in its `data/`.
 
 - **Character** (Account): starts in Lumbridge with the starter kit and the Wiki's completed
-  quests, an Ironman for good, 5x experience plus each claimed XP reward.
+  quests, an Ironman for good, 5x experience plus each claimed XP reward. It never visits
+  Tutorial Island, so Learning the Ropes is completed too (our addition to the Wiki's list of 30).
 - **Grid** (Data, Grid): the 49 tiles and 65 reward slots from the cache, the client's variables,
   the grid interface (`::grid` or the minimap orb), its Claim and Complete Tutorial buttons, row and
   column rewards, the tile banner, and the claim flow (bank for items, a warning for quests).
