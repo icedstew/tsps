@@ -62,7 +62,7 @@ function sulphurMineArea() {
       const clouds = cloudsBeside(at, this.getNpcs());
       if (clouds.length === 0) return;
       const status = { target: player, kind: "gas-cloud", allow: true };
-      pluginApi.emitCustomEvent("combat:status-apply", status);
+      pluginApi?.emitCustomEvent?.("combat:status-apply", status);
       if (status.allow === false) return;
       const filtered = wearsBreathingFilter(player);
       for (let i = 0; i < clouds.length; i++) {
