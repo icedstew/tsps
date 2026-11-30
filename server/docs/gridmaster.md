@@ -33,7 +33,7 @@ account's Grid Master character, saved apart from its other characters. `::grid`
 
 Units are in `plugins/modes/gridmaster/`; numbers and names in its `data/`.
 
-- **Character** (Account): starts in Lumbridge with the starter kit and the Wiki's completed
+- **Character** (Account): starts in Lumbridge with the starter kit, Herblore 3 and the Wiki's completed
   quests, an Ironman for good, 5x experience plus each claimed XP reward. It never visits
   Tutorial Island, so Learning the Ropes is completed too (our addition to the Wiki's list of 30).
 - **Grid** (Data, Grid): the 49 tiles and 65 reward slots from the cache, the client's variables,
@@ -86,6 +86,14 @@ Units are in `plugins/modes/gridmaster/`; numbers and names in its `data/`.
 - Free-to-play: the Echo axe's Fletching (a members skill on a free world).
 - The Thousand-Dragon Ward stops an icy breath's freeze, not its damage (the Wiki says neither way).
 
+## A new character's first login
+
+A new character's first login is recorded (rsprox 3275): start tile 3221,3219; "We've
+Auto-completed 30 quests for you! Check your quest log for details"; no items until the 19 of the
+starter kit (same ids and amounts as the server's) arrive at tick 41, after the tutorial's talk
+(the server gives them at once); Herblore 3 (174 XP), and no other skill XP but Hitpoints'.
+
+
 ## Checked against recordings
 
 rsprox has about 200 decoded recordings of Grid Master worlds (revision 234, October 2025;
@@ -121,8 +129,7 @@ Still to read: perk and reward-item effects, shops, and the interface events the
 
 A second read of a used scroll's choice, and a click on a picked or blank menu row; the refusals for a reward not earned or already
 claimed; rewards handed over at the click, where live waits for the message box; the bank reach (4
-tiles); Spiky Aura rounding its quarter up; the starter kit (a
-Leagues VI character's); that the Rogues' Den safe boost is the lobby safe's; what the Sage does with a full inventory, and
+tiles); Spiky Aura rounding its quarter up; that the Rogues' Den safe boost is the lobby safe's; what the Sage does with a full inventory, and
 plain boxes for their pictured ones.
 
 ## Looser than the tile
