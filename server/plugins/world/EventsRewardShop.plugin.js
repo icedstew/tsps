@@ -6,7 +6,8 @@
  *
  * The cache has the shop: interface event_rewards (927), which draws the stock of db row 6926 (the
  * event's item, count, price triples) and the balance from varp event_points_currency. A click on
- * an entry selects it; the client draws the offer, and Confirm (927:22) buys what was selected.
+ * an entry (927:9, one child an entry) selects it; the client draws the offer and its question, and
+ * the question's Confirm (927:22) buys what was selected (checked in the web client).
  * The npc is events_shop, which shows Trade once varbit events_shop_owner_met is set.
  *
  * The balance is what the Grid Master save's completed tiles are worth, less what this character
@@ -24,9 +25,8 @@ const NAME = "Nevet";
 const NPC_GAMEVAL = "events_shop";
 const SPAWN = { x: 3154, y: 3514, z: 0 };
 const INTERFACE = 927;
-const LIST_COMPONENT = (INTERFACE << 16) | 10;
+const LIST_COMPONENT = (INTERFACE << 16) | 9;
 const CONFIRM_COMPONENT = (INTERFACE << 16) | 22;
-const LIST_CHILDREN = 100;
 const MAIN_MODAL = (161 << 16) | 16;
 const MAINMODAL_BACKGROUND_SCRIPT = 917;
 /** bingo_events row jagex_bingo_event1: column 7 is the shop's (obj, count, price) triples. */
@@ -88,9 +88,9 @@ function show(player, ...dialogues) {
   player.getDialogueManager().startDialogues(new core.DialogueChainBuilder().add(...dialogues));
 }
 
-function choose(player, options, title = "Select an option") {
+function choose(index, player, options, title = "Select an option") {
   const { OptionDialogue } = core;
-  return new OptionDialogue(0, { executeOption: (option) => {
+  return new OptionDialogue(index, { executeOption: (option) => {
     player.getPacketSender().sendInterfaceRemoval();
     options[Number(option) - 1]?.[1]();
   } }, ...options.map(([label]) => label)).setTitle(title);
@@ -119,7 +119,9 @@ function open(player) {
   sender.sendInterfaceScript(MAINMODAL_BACKGROUND_SCRIPT, [-1, -3]);
   player.setInterfaceId(INTERFACE);
   sender.sendSubInterface(MAIN_MODAL, INTERFACE, 0);
-  sender.sendInterfaceFlagsRange(LIST_COMPONENT, 0, LIST_CHILDREN - 1, 1 << 1);
+  sender.sendInterfaceFlagsRange(LIST_COMPONENT, 0, shopStock().length - 1, 1 << 1);
+  // A static component's own click: child -1.
+  sender.sendInterfaceFlagsRange(CONFIRM_COMPONENT, -1, -1, 1 << 1);
 }
 
 function refuseTalk(player, reason) {
@@ -137,7 +139,7 @@ function explain(player, then) {
     new PlayerDialogue(2, LINES.right),
     new StatementDialogue(3, LINES.box),
     new NpcDialogue(4, npcId(), LINES.again),
-    choose(player, then));
+    choose(5, player, then));
 }
 
 function talk({ player }) {
@@ -151,13 +153,13 @@ function talk({ player }) {
   const pass = [LINES.pass, () => show(player, new PlayerDialogue(0, LINES.pass), new NpcDialogue(1, npcId(), LINES.fair))];
   if (player.getAttribute(MET_ATTRIBUTE) === true) {
     show(player, new NpcDialogue(0, npcId(), LINES.greet),
-      choose(player, [buy, [LINES.asking, () => explain(player, [buy, pass])], pass]));
+      choose(1, player, [buy, [LINES.asking, () => explain(player, [buy, pass])], pass]));
     return true;
   }
   // Her first meeting: she says what she sells, and Trade appears on her.
   player.setAttribute(MET_ATTRIBUTE, true);
   sendMet(player);
-  show(player, new NpcDialogue(0, npcId(), LINES.greet), choose(player, [[LINES.asking, () => explain(player, [buy, pass])], pass]));
+  show(player, new NpcDialogue(0, npcId(), LINES.greet), choose(1, player, [[LINES.asking, () => explain(player, [buy, pass])], pass]));
   return true;
 }
 
@@ -168,10 +170,9 @@ function trade({ player }) {
   return true;
 }
 
-/** An entry's index in the stock from the clicked list child: the client makes two children an entry. */
+/** The stock entry of a clicked list child (the client makes one an entry, in the stock's order). */
 function entryAt(child) {
-  const index = Math.floor(Number(child) / 2);
-  return shopStock()[index] ?? null;
+  return shopStock()[Number(child)] ?? null;
 }
 
 function select({ player, slot }) {
@@ -179,11 +180,10 @@ function select({ player, slot }) {
   player.setAttribute(SELECTED_ATTRIBUTE, entryAt(slot)?.itemId ?? null);
 }
 
-function buy({ player }) {
-  if (player.getInterfaceId() !== INTERFACE || closed(player)) return;
+/** The selected entry bought, or refused with why. */
+function purchase(player) {
   const entry = shopStock().find(({ itemId }) => itemId === player.getAttribute(SELECTED_ATTRIBUTE));
   if (!entry) return;
-  player.setAttribute(SELECTED_ATTRIBUTE, null);
   if (balance(player) < entry.price) {
     player.sendMessage(LINES.poor);
     return;
@@ -196,10 +196,20 @@ function buy({ player }) {
   player.setAttribute(SPENT_ATTRIBUTE, spent(player) + entry.price);
   inventory.adds(entry.itemId, entry.amount);
   inventory.refreshItems();
-  sendBalance(player);
   const name = core.ItemDefinition.forId(entry.itemId).getName();
   player.sendMessage(LINES.bought.replace("{item}", name).replace("{price}", entry.price.toLocaleString("en-GB")));
   api.emitCustomEvent("persistence:save", { player, reason: "events-shop" });
+}
+
+/**
+ * Confirm: the client covers the shop with a spinner until it is drawn again, so it is opened
+ * afresh (which also forgets the selection) whatever came of the purchase.
+ */
+function buy({ player }) {
+  if (player.getInterfaceId() !== INTERFACE || closed(player)) return;
+  purchase(player);
+  player.getPacketSender().closeSubInterface(MAIN_MODAL);
+  open(player);
 }
 
 function spawnNevet() {

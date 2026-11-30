@@ -26,10 +26,10 @@ before(async () => {
     WorldDefinition: { isMembersWorld: () => members },
     ItemDefinition: { forId: () => ({ getName: () => "Grid master tabard" }) },
     DialogueChainBuilder: class { constructor() { this.chain = []; } add(...entries) { this.chain.push(...entries); return this; } },
-    NpcDialogue: class { constructor(index, npc, text) { this.text = text; } },
-    PlayerDialogue: class { constructor(index, text) { this.text = text; } },
-    StatementDialogue: class { constructor(index, text) { this.text = text; } },
-    OptionDialogue: class { constructor(index, action, ...options) { this.action = action; this.options = options; } setTitle() { return this; } },
+    NpcDialogue: class { constructor(index, npc, text) { this.index = index; this.text = text; } },
+    PlayerDialogue: class { constructor(index, text) { this.index = index; this.text = text; } },
+    StatementDialogue: class { constructor(index, text) { this.index = index; this.text = text; } },
+    OptionDialogue: class { constructor(index, action, ...options) { Object.assign(this, { index, action, options }); } setTitle() { return this; } },
   };
   Shop.register({
     core, persistAttribute() {}, onServerStartup() {}, onPlayerLogin() {}, onNpcInteraction() {}, onInterfaceActionButton() {}, emitCustomEvent() {}, spawnNpc() {},
@@ -61,6 +61,7 @@ function fakePlayer(profile = "main") {
     sendVarbit: (id, value) => sent.varbits.set(id, value),
     sendInterfaceScript() {}, sendInterfaceRemoval() {},
     sendSubInterface: (...args) => sent.subs.push(args),
+    closeSubInterface() {},
     sendInterfaceFlagsRange: (...args) => sent.flags.push(args),
   };
   const player = {
@@ -101,20 +102,21 @@ test("the balance is the Grid Master save's completed tiles, less what was spent
   assert.equal(_test.balance(player), 1300);
 });
 
-test("buying takes the selected entry's price once; two list children make an entry", () => {
+test("buying takes the selected entry's price once; each list child is an entry", () => {
   const player = fakePlayer();
   const { tiles } = Data.load(core.CacheDefinitions);
   gridSave = saved(tiles);
   _test.open(player);
   assert.equal(points(player), 20700);
-  assert.deepEqual(player.sent.flags, [[_test.LIST_COMPONENT, 0, 99, 2]]);
+  assert.deepEqual(player.sent.flags, [[_test.LIST_COMPONENT, 0, 9, 2], [_test.CONFIRM_COMPONENT, -1, -1, 2]]);
   const [tabard, , , , swords] = _test.shopStock();
   assert.equal(_test.entryAt(0), tabard);
-  assert.equal(_test.entryAt(1), tabard);
-  _test.select({ player, slot: 8 });
+  assert.equal(_test.entryAt(4), swords);
+  _test.select({ player, slot: 4 });
   _test.buy({ player });
   assert.deepEqual(player.items, [[swords.itemId, 1]]);
   assert.equal(points(player), 19600);
+  assert.equal(player.sent.subs.length, 2, "drawn afresh over the client's spinner");
   _test.buy({ player });
   assert.equal(player.items.length, 1, "Confirm without a fresh selection buys nothing");
 });
@@ -148,4 +150,22 @@ test("the first talk sets the met varbit that gives her Trade option", () => {
   _test.talk({ player });
   assert.equal(player.getAttribute(_test.MET_ATTRIBUTE), true);
   assert.equal(player.sent.varbits.get(core.CacheDefinitions.getVarbitId("events_shop_owner_met")), 1);
+});
+
+test("each of her chats keeps every line: chain indexes run 0, 1, 2, ...", () => {
+  const player = fakePlayer();
+  const check = () => {
+    const chain = player.shown.at(-1);
+    assert.deepEqual(chain.map((entry) => entry.index), chain.map((entry, index) => index));
+    return chain;
+  };
+  _test.talk({ player });
+  assert.equal(check()[0].text, "Hello! Looking to buy?");
+  check().at(-1).action.executeOption(1);
+  check().at(-1).action.executeOption(2);
+  check();
+  _test.talk({ player });
+  assert.equal(check().length, 2);
+  check().at(-1).action.executeOption(2);
+  check();
 });
