@@ -54,7 +54,6 @@ function teleportBack(player) {
     player.sendMessage(Common.message("recallNothing"));
     return;
   }
-  player.sendMessage(Common.message("recallRub"));
   const location = new core.Location(saved.x, saved.y, saved.z);
   Teleports.go(player, KEY, { label: "Memory", location }, {
     onArrival: () => {
