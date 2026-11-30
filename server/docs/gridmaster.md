@@ -55,15 +55,35 @@ Units are in `plugins/modes/gridmaster/`; numbers and names in its `data/`.
   (items/DevilsElement). The drygore blowpipe and Avernic treads are the server's own items; the
   Amulet of the Monarchs and Emperor Ring are only their cache stats.
 
+## Added after a second pass
+
+- **Guardian** (the Inferno speed tile's perk, modes/leaguerelics/Guardian.LeagueRelics.js, also
+  Raging Echoes'): the Guardian horn, custom item 50001, a copy of the cache's
+  `league_guardian_summon` under its live name. Lines, Toggle-modes menu, summon and leaving looks,
+  each stance's attack, projectile and sounds, and the area attack's 3x3 reach are recorded
+  (rsprox 801, 806, 821, 3286, 3299, 3365); numbers are the Wiki's. The thrall is the cache's
+  `events_guardian_*` NPC for its stance: live dresses `league_guardian` in body models picked
+  afresh at each summon, which the server cannot send, so Change-outfit calls a fresh guardian that
+  looks the same. Echo Cuthbert is not in the cache. Ours: the ranged and magic reach, an automatic
+  summon needing the horn carried, "(Disabled)", and the refusal where thralls are refused.
+- **Boosts**: 4x Guardians of the Rift abyssal pearls and Penance Queen kill count; the Queen's
+  wave 10 honour bonus is boosted like the other waves'.
+- **Thousand-Dragon Ward**: also stops swamp decay (areas/SwampDecay, rsprox 1635 and 1638) and
+  the Trollheim chill (areas/Chill, the Wiki's numbers), which the server did not have.
+- **Corrupted shark**: may be eaten under Tombs of Amascut's On a Diet.
+- **Nevet's Events Reward Shop** (plugins/world/EventsRewardShop.plugin.js): at the Grand
+  Exchange, selling the cosmetics from the cache's event row for the Grid Points of the account's
+  Grid Master save, less what the main character spent.
+- **Free-to-play worlds**: with the FreeToPlay plugin and `GridMaster:enabled`, the mode, leagues,
+  diaries and item storage still load (`freeWorldPlugins`); members land, items and skills stay
+  shut, which leaves the tiles the Wiki lists as free.
+
+- **The dogsword's Woof!**: 1 in 100 specials (ours) shout it, with the town dogs' bark (652).
+
 ## Not built
 
-- **Guardian** (the Inferno speed tile's perk): the cache has no guardian horn.
-- **Boosts** the Wiki lists with nothing here to boost: the Penance Queen's kill count (no hook), and
-  abyssal pearls (the server's Rewards Guardian pays none yet).
-- **Thousand-Dragon Ward**: also stops the freeze of the skeletal wyvern's and Vorkath's icy breath, Nex's ice prison, desert heat, the Karuulm floor and gas clouds. Not swamp decay or chill (the server has neither); the breath's damage is not stopped, only its freeze (the Wiki says neither way).
-- **The dogsword's Woof!**: the rare special that shouts and plays another sound. The Wiki gives no chance and none of the 32 recorded specials did it.
-- **Corrupted shark**: nothing special in Tombs of Amascut's On a Diet.
-- **Free-to-play worlds** and the Grid Point shop on main worlds.
+- Free-to-play: the Echo axe's Fletching (a members skill on a free world).
+- The Thousand-Dragon Ward stops an icy breath's freeze, not its damage (the Wiki says neither way).
 
 ## Checked against recordings
 
@@ -89,11 +109,10 @@ leagues share: Last Stand's two announcements, the Arcane grimoire's spellbook l
 echoes' recall line (modes/leaguerelics, so Raging Echoes characters get them too); Bottomless Brew's line; the dogsword special's animation, graphic and sound (829, all 32 specials the same); its 50% energy cost and the five godswords' effects are the Wiki's (Specialist's flat 20% is what 829 shows). The 20% their special
 attacks cost under Specialist matches modes/leaguerelics.
 
-Seen and not copied: the Guardian horn is obj 28769 there, which revision 242 reuses for the Minion
-whistle; `bingo_misc`'s tutorial steps 1-3 come from the server; `event_rewards_temp_9`'s bits are
+Seen and not copied: `bingo_misc`'s tutorial steps 1-3 come from the server; `event_rewards_temp_9`'s bits are
 not understood.
 
-The Sunlight spear (rsprox 3299, 3285, 3314): varp 4600 is its stacks (+1 an attack, -7 a slam, -1 every 50 idle ticks, 0 on a teleport); Sol Slam is animation 11933, graphic 3079, and sound 10043 a tick later, when the hits land. Base damage is the player's max hit, +3% per prayer bonus, typeless (the user's word; the recorded hits are rolled, 5 to 205, none missed): no accuracy roll, no defence or protection prayer; one case here is ours and unchecked: in single-way land it spares NPCs that are not fighting the player. The stacks do not survive a logout.
+The Sunlight spear (rsprox 3299, 3285, 3314): varp 4600 is its stacks (+1 an attack, -7 a slam, -1 every 50 idle ticks, 0 on a teleport); Sol Slam is animation 11933, graphic 3079, and sound 10043 a tick later, when the hits land. Base damage is the player's max hit, +3% per prayer bonus, typeless (the user's word; the recorded hits are rolled, 5 to 205, none missed): no accuracy roll, no defence or protection prayer; it hits every attackable NPC in reach, in single-way land too. The stacks do not survive a logout.
 
 Still to read: perk and reward-item effects, shops, and the interface events the grid is opened with.
 

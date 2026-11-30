@@ -107,13 +107,24 @@ test("the dogsword's special has its recorded animation, graphic and sound", () 
   const log = [];
   Object.assign(core, { Animation: class { constructor(id) { this.id = id; } }, Graphic: { atHeight: (id) => id } });
   Weapons.registerSpecials({ registerCombatSpecial: (special) => specials.set(special.id, special) });
-  specials.get("dogsword").combatMethod.start({
+  const wielder = {
     isPlayer: () => true,
     performAnimation: (animation) => log.push(animation.id),
     performGraphic: (id) => log.push(id),
+    forceChat: (text) => log.push(text),
     getPacketSender: () => ({ sendSoundEffect: (id) => log.push(id) }),
-  });
-  assert.deepEqual(log, [11913, 3059, 9900]);
+  };
+  const random = Math.random;
+  try {
+    Math.random = () => 0.01;
+    specials.get("dogsword").combatMethod.start(wielder);
+    assert.deepEqual(log.splice(0), [11913, 3059, 9900]);
+    Math.random = () => 0.009;
+    specials.get("dogsword").combatMethod.start(wielder);
+    assert.deepEqual(log, [11913, 3059, "Woof!", 652], "the rare bark");
+  } finally {
+    Math.random = random;
+  }
 });
 
 test("Sunlight spear: stacks per attack (20 at most), Sol Slam costs 7 and hits NPCs within 3 tiles for up to the max hit plus 3% a prayer bonus", () => {

@@ -216,7 +216,10 @@ function registerSpecials(api) {
       CombatSpecial.drain(character, dogsword.drain);
       character.performAnimation(new Animation(Common.core.CacheDefinitions.getSeqId(dogsword.animation)));
       character.performGraphic(graphic(dogsword.graphic));
-      if (character.isPlayer()) sound(character, dogsword.sound);
+      if (!character.isPlayer()) return;
+      const woof = Math.random() < dogsword.woof.chance;
+      if (woof) character.forceChat(dogsword.woof.shout);
+      sound(character, woof ? dogsword.woof.sound : dogsword.sound);
     }
 
     handleAfterHitEffects(hit) {
