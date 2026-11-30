@@ -33,7 +33,7 @@ module.exports = {
   members: true,
   // Free-to-play players may play it too, on free worlds, as far as free content reaches (Wiki:
   // the middle column, three more tiles and the 1,500 total level).
-  freeWorldPlugins: (getPluginConfig) => (getPluginConfig(Common.DATA.config, false) === true ? FREE_WORLD_PLUGINS : []),
+  freeWorldPlugins: (getPluginConfig) => (getPluginConfig("GridMaster:enabled", false) === true ? FREE_WORLD_PLUGINS : []),
   register(api) {
     if (!Common.init(api)) return;
     require("./gridmaster/Account.GridMaster")(api);
