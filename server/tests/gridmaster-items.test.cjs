@@ -50,6 +50,11 @@ test("the Thousand-dragon ward stops its statuses while worn", () => {
   }
   const heat = (id) => { const request = { player: wearing(Equipment.SHIELD_SLOT, id), protected: false }; Items.heatProtect(request); return request.protected; };
   assert.equal(heat(ward), true);
+  for (const ask of [Items.decayProtect, Items.chillProtect]) {
+    const request = { player: wearing(Equipment.SHIELD_SLOT, ward), protected: false };
+    ask(request);
+    assert.equal(request.protected, true);
+  }
   assert.equal(heat(-1), false);
 });
 
