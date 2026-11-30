@@ -23,6 +23,8 @@ const SELECTED_ATTRIBUTE = "events-shop:selected";
 
 const NAME = "Nevet";
 const NPC_GAMEVAL = "events_shop";
+/** Her chat head: the spawned events_shop is a multi-npc with no name or head of its own. */
+const HEAD_GAMEVAL = "events_shop_1op";
 const SPAWN = { x: 3154, y: 3514, z: 0 };
 const INTERFACE = 927;
 const LIST_COMPONENT = (INTERFACE << 16) | 9;
@@ -84,6 +86,10 @@ function npcId() {
   return core.CacheDefinitions.getNpcId(NPC_GAMEVAL);
 }
 
+function head() {
+  return core.CacheDefinitions.getNpcId(HEAD_GAMEVAL);
+}
+
 function show(player, ...dialogues) {
   player.getDialogueManager().startDialogues(new core.DialogueChainBuilder().add(...dialogues));
 }
@@ -126,7 +132,7 @@ function open(player) {
 
 function refuseTalk(player, reason) {
   const { NpcDialogue, StatementDialogue } = core;
-  const lines = [new NpcDialogue(0, npcId(), LINES[reason])];
+  const lines = [new NpcDialogue(0, head(), LINES[reason])];
   if (reason === "elsewhere") lines.push(new StatementDialogue(1, LINES.mainOnly));
   show(player, ...lines);
 }
@@ -135,10 +141,10 @@ function explain(player, then) {
   const { PlayerDialogue, NpcDialogue, StatementDialogue } = core;
   show(player,
     new PlayerDialogue(0, LINES.asking),
-    new NpcDialogue(1, npcId(), LINES.selling),
+    new NpcDialogue(1, head(), LINES.selling),
     new PlayerDialogue(2, LINES.right),
     new StatementDialogue(3, LINES.box),
-    new NpcDialogue(4, npcId(), LINES.again),
+    new NpcDialogue(4, head(), LINES.again),
     choose(5, player, then));
 }
 
@@ -150,16 +156,16 @@ function talk({ player }) {
   }
   const { PlayerDialogue, NpcDialogue } = core;
   const buy = [LINES.yes, () => open(player)];
-  const pass = [LINES.pass, () => show(player, new PlayerDialogue(0, LINES.pass), new NpcDialogue(1, npcId(), LINES.fair))];
+  const pass = [LINES.pass, () => show(player, new PlayerDialogue(0, LINES.pass), new NpcDialogue(1, head(), LINES.fair))];
   if (player.getAttribute(MET_ATTRIBUTE) === true) {
-    show(player, new NpcDialogue(0, npcId(), LINES.greet),
+    show(player, new NpcDialogue(0, head(), LINES.greet),
       choose(1, player, [buy, [LINES.asking, () => explain(player, [buy, pass])], pass]));
     return true;
   }
   // Her first meeting: she says what she sells, and Trade appears on her.
   player.setAttribute(MET_ATTRIBUTE, true);
   sendMet(player);
-  show(player, new NpcDialogue(0, npcId(), LINES.greet), choose(1, player, [[LINES.asking, () => explain(player, [buy, pass])], pass]));
+  show(player, new NpcDialogue(0, head(), LINES.greet), choose(1, player, [[LINES.asking, () => explain(player, [buy, pass])], pass]));
   return true;
 }
 

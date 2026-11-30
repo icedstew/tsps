@@ -26,7 +26,7 @@ before(async () => {
     WorldDefinition: { isMembersWorld: () => members },
     ItemDefinition: { forId: () => ({ getName: () => "Grid master tabard" }) },
     DialogueChainBuilder: class { constructor() { this.chain = []; } add(...entries) { this.chain.push(...entries); return this; } },
-    NpcDialogue: class { constructor(index, npc, text) { this.index = index; this.text = text; } },
+    NpcDialogue: class { constructor(index, npc, text) { Object.assign(this, { index, npc, text }); } },
     PlayerDialogue: class { constructor(index, text) { this.index = index; this.text = text; } },
     StatementDialogue: class { constructor(index, text) { this.index = index; this.text = text; } },
     OptionDialogue: class { constructor(index, action, ...options) { Object.assign(this, { index, action, options }); } setTitle() { return this; } },
@@ -168,4 +168,11 @@ test("each of her chats keeps every line: chain indexes run 0, 1, 2, ...", () =>
   assert.equal(check().length, 2);
   check().at(-1).action.executeOption(2);
   check();
+});
+
+test("her chat box wears a head the cache names Nevet", () => {
+  const player = fakePlayer();
+  _test.talk({ player });
+  const [greeting] = player.shown[0];
+  assert.equal(core.CacheDefinitions.getNpc(greeting.npc).name, "Nevet");
 });
