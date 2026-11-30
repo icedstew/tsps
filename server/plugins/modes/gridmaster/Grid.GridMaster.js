@@ -272,7 +272,9 @@ function claim(player, slot, choice) {
   giveItems(player, reward);
   if (reward.quests.length) {
     const name = Common.DATA.questNames[reward.name] ?? reward.name;
-    Common.api.emitCustomEvent("league:complete-quests", { player, quests: [name] });
+    // No experience and no item rewards: none of seven recorded quest claims gave either (rsprox
+    // 3274-3276, 3279).
+    Common.api.emitCustomEvent("league:complete-quests", { player, quests: [name], items: false });
   }
   Common.api.emitCustomEvent("gridmaster:reward-claimed", { player, slot, reward });
   sync(player);

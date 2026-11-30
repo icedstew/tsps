@@ -462,3 +462,14 @@ test("one of the three tool relics cannot be taken twice", () => {
   assert.equal(Grid.claim(player, toolSlots[1], 1), true);
   assert.equal(Grid.claim(player, toolSlots[2], 2), true);
 });
+
+test("a claimed quest completes without item rewards, as live", () => {
+  const player = makePlayer();
+  nearBank = true;
+  for (let id = 0; id < grid.tiles.length; id++) finish(player, id);
+  const slot = grid.slots.findIndex((choices) => choices?.[0]?.name === "Monkey Madness II");
+  hooks.emitted.length = 0;
+  assert.equal(Grid.claim(player, slot, 0), true);
+  const quests = hooks.emitted.find((entry) => entry.name === "league:complete-quests").payload;
+  assert.deepEqual([quests.quests, quests.items], [["Monkey Madness II"], false]);
+});
