@@ -74,8 +74,13 @@ function isEarned(saved, slot) {
   return Boolean(tile) && isComplete(saved, tile);
 }
 
+/** The Grid Points of `tiles` completed in a saved state. */
+function pointsOf(tiles, saved) {
+  return tiles.reduce((sum, tile) => sum + (isComplete(saved, tile) ? tile.points : 0), 0);
+}
+
 function points(saved) {
-  return grid().tiles.reduce((sum, tile) => sum + (isComplete(saved, tile) ? tile.points : 0), 0);
+  return pointsOf(grid().tiles, saved);
 }
 
 /** The rewards the character has claimed, one per slot. */
@@ -356,4 +361,4 @@ module.exports = function attach(api) {
   }, api.core.PlayerRights.DEVELOPER, "Completes a Grid Master tile: ::gridtile <0-48>.");
 };
 
-Object.assign(module.exports, { claimedRewards, relicKey, relicsQuery, sync, xpMultiplier, variables, isComplete, isEarned, points, claim, claimedText, gridTrigger, closeRequest, progress, state, STATE_ATTRIBUTE, CLAIM_COMPONENT, TUTORIAL_COMPONENT });
+Object.assign(module.exports, { claimedRewards, relicKey, relicsQuery, pointsOf, sync, xpMultiplier, variables, isComplete, isEarned, points, claim, claimedText, gridTrigger, closeRequest, progress, state, STATE_ATTRIBUTE, CLAIM_COMPONENT, TUTORIAL_COMPONENT });
