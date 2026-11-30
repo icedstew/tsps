@@ -40,6 +40,12 @@ test("4x points in the listed minigames only", () => {
   assert.equal(ask("minigame:points", { player: main, minigame: "pest-control", points: 5 }).points, 5);
 });
 
+test("4x the Guardians of the Rift's pearls and the Penance Queen kill count", () => {
+  for (const minigame of ["guardians-of-the-rift-pearls", "barbarian-assault-queen-kills"]) {
+    assert.equal(ask("minigame:points", { player: grid, minigame, points: 1 }).points, 4, minigame);
+  }
+});
+
 test("4x listed minigame finds and chompy kills; the gout tuber keeps only its 8x", () => {
   const chance = (player, minigame, kind) => ask("minigame:chance", { player, minigame, kind, multiplier: 1 }).multiplier;
   for (const [minigame, kind] of [["motherlode-mine", "golden-nugget"], ["fossil-island", "fossil"], ["mining-guild", "unidentified-minerals"], ["rogues-den", "lobby-safe"]]) {

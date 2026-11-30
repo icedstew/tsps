@@ -705,3 +705,18 @@ test("runner trap repairs accept carried and equipped Imcando hammers", async (t
     }
   }
 });
+
+test("content's minigame:points reaches the Queen's kill count and her honour bonus", () => {
+  Points.attach({ ...api, onCustomEvent() {}, emitCustomEvent: (name, request) => { if (name === "minigame:points") request.points *= 4; } });
+  try {
+    const { players: [player] } = createMatch([data.ROLE.HEALER]);
+    const kills = Points.queenKills(player);
+    const honour = Points.honourOf(player);
+    Points.recordQueenKill(player, { awardPoints: false });
+    assert.equal(Points.queenKills(player) - kills, 4);
+    Points.awardQueen(player, data.ROLE.HEALER);
+    assert.equal(Points.honourOf(player) - honour, 380, "four times 80 and three 5s");
+  } finally {
+    Points.attach(api);
+  }
+});
