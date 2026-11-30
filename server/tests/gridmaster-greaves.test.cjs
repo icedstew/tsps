@@ -1,4 +1,5 @@
-// Corner Cutter's Sage's greaves and doubled finds (Wiki "Sage's greaves", "Corner Cutter").
+// The Sage's greaves on Grid Master (Wiki "Sage's greaves"): its own running XP. The rest of the
+// greaves and Corner Cutter's finds are league-relics-greaves.test.cjs.
 // Run after `yarn build`: node --test tests/gridmaster-greaves.test.cjs
 const assert = require("node:assert/strict");
 const path = require("node:path");
@@ -58,37 +59,4 @@ test("on Grid Master every tenth running tick in the greaves pays 10 + two third
   player.shod = false;
   for (let tick = 0; tick < 20; tick++) run(player, 2);
   assert.deepEqual(player.gained, [76]);
-});
-
-test("without Corner Cutter nothing watches", () => {
-  const player = runner([]);
-  CornerCutter.runs.watch(player);
-  assert.equal(CornerCutter.runs.runners.has(player), false);
-});
-
-test("pyramid tops, Hallowed marks, the Brimhaven arena's and Prifddinas shards come doubled", () => {
-  const player = runner();
-  const find = (course, name) => {
-    const request = { player, course, itemId: core.ItemIdentifiers[name], amount: 1 };
-    CornerCutter.courseItem(request);
-    return request.amount;
-  };
-  assert.equal(find("agility-pyramid", "PYRAMID_TOP"), 2);
-  assert.equal(find("prifddinas", "CRYSTAL_SHARD"), 2);
-  assert.equal(find("wyrm-basic", "TERMITES"), 1);
-  const points = (minigame) => { const request = { player, minigame, points: 5 }; CornerCutter.minigamePoints(request); return request.points; };
-  assert.equal(points("hallowed-sepulchre"), 10);
-  assert.equal(points("brimhaven-agility-arena"), 10);
-  assert.equal(points("pest-control"), 5);
-});
-
-test("the greaves are the cache's Searing boots under their live name, given by Corner Cutter and Trickster", () => {
-  const items = require("../data/definitions/custom-items.json");
-  const greaves = items.find((row) => row.id === RELICS.effects.cornerCutter.greaves);
-  assert.equal(greaves.objType.name, "Sage's greaves");
-  const base = core.CacheDefinitions.getItem(greaves.baseItemId);
-  assert.equal(base.name, "Searing boots");
-  assert.equal(base.examine, greaves.objType.examine);
-  const granting = JSON.stringify(RELICS.leagues);
-  for (const key of ["corner-cutter", "trickster"]) assert.match(granting, new RegExp(`"key":"${key}"[^}]*"grants":\\[${greaves.id}\\]`), key);
 });
