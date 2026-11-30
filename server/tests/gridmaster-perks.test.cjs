@@ -43,8 +43,8 @@ function claimed(...names) {
   return { isPlayer: () => true, getProfile: () => "gridmaster", getAttribute: (key) => (key === Grid.STATE_ATTRIBUTE ? { claimed: slots, progress: {} } : undefined) };
 }
 
-/** Perks with no league relic effect to take: docs/gridmaster.md lists them as not built. */
-const NOT_BUILT = ["guardian"];
+/** Perks with no league relic effect to take (docs/gridmaster.md would list them as not built). */
+const NOT_BUILT = [];
 /** The five Perks.GridMaster builds itself. */
 const OWN = ["bottomless-brew", "exposure", "minimum-potential", "rune-saviour", "spiky-aura"];
 
