@@ -179,11 +179,21 @@ function tilesQuery(query) {
   query.parts = Object.fromEntries(grid().tiles.filter((tile) => tile.bitcount).map((tile) => [tile.id, saved.progress[tile.id] ?? 0]));
 }
 
-/** A reward's items (pairs of obj and amount): the inventory, else the bank (`forceAdd`). */
+/** A reward's items (pairs of obj and amount): the inventory, else the bank. */
 function giveItems(player, reward) {
-  const { Item } = Common.core;
+  const { Item, Bank } = Common.core;
+  const inventory = player.getInventory();
   for (let n = 0; n + 1 < reward.objects.length; n += 2) {
-    player.getInventory().forceAdd(player, new Item(reward.objects[n], reward.objects[n + 1]));
+    const item = new Item(reward.objects[n], reward.objects[n + 1]);
+    if (inventory.getFreeSlots() === 0 && !(item.getDefinition().isStackable() && inventory.contains(item.getId()))) {
+      const bank = player.getBank(Bank.getTabForItem(player, item.getId()));
+      if (bank.getAddableAmount(item) >= item.getAmount()) {
+        bank.add(item, false);
+        continue;
+      }
+    }
+    // Into the inventory; with a full bank too, to the ground (`forceAdd`).
+    inventory.forceAdd(player, item);
   }
 }
 
@@ -217,6 +227,10 @@ function say(player, text) {
 function refusal(player, saved, slot, reward) {
   if (saved.claimed[slot]) return Common.message("alreadyClaimed");
   if (!isEarned(saved, slot)) return Common.message("notComplete");
+  // Three tiles offer the same three tool relics: each is taken once.
+  if (reward.relic && claimedRewards(player).some((held) => held.relic && relicKey(held.name) === relicKey(reward.name))) {
+    return Common.message("alreadyHaveRelic");
+  }
   if (needsBank(player, reward)) return Common.message(reward.relic ? "needsBankRelic" : "needsBankItem");
   return null;
 }

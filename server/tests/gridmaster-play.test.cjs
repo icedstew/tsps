@@ -40,7 +40,7 @@ const runTasks = () => tasks.splice(0).map((task) => (task.execute(), task.ticks
 
 function makeApi(config) {
   return {
-    core: { CacheDefinitions, Item, Location, PlayerRights, Graphic, ItemIdentifiers: {}, MeleeCombatMethod: class {}, Animation, StatementDialogue, OptionDialogue, DialogueChainBuilder, Task, TaskManager: { submit: (task) => tasks.push(task) } },
+    core: { CacheDefinitions, Item, Location, PlayerRights, Graphic, ItemIdentifiers: {}, MeleeCombatMethod: class {}, Bank: { getTabForItem: () => 0 }, Animation, StatementDialogue, OptionDialogue, DialogueChainBuilder, Task, TaskManager: { submit: (task) => tasks.push(task) } },
     getPluginConfig: (key, fallback) => (key in config ? config[key] : fallback),
     setWorldProfile: (profile) => { worldProfile = profile; },
     persistAttribute: (key) => hooks.persisted.push(key),
@@ -80,7 +80,7 @@ function makePlayer(profile = "gridmaster") {
     sendMessage: (text) => (sent.messages.push(text), sender),
     sendSubInterface: (...args) => (sent.subs.push(args), sender),
   };
-  return {
+  const player = {
     sent, items, shown, graphics: [],
     getDialogueManager: () => ({ startDialogues: (builder) => shown.push(builder.chain) }),
     performGraphic(graphic) { this.graphics.push(graphic.getId()); },
@@ -89,12 +89,22 @@ function makePlayer(profile = "gridmaster") {
     getAttribute: (key) => attributes.get(key),
     setAttribute: (key, value) => attributes.set(key, value),
     getPacketSender: () => sender,
+    freeSlots: 28, banked: [], bankFull: false,
+    getBank() {
+      return {
+        getAddableAmount: (item) => (this.bankFull ? 0 : item.getAmount()),
+        add: (item) => this.banked.push([item.getId(), item.getAmount()]),
+      };
+    },
     getInventory: () => ({
+      getFreeSlots: () => player.freeSlots,
+      contains: () => false,
       add: (item) => items.push([item.getId(), item.getAmount()]),
       forceAdd: (_player, item) => items.push([item.getId(), item.getAmount()]),
     }),
     moveTo(location) { this.location = location; },
   };
+  return player;
 }
 
 let grid;
@@ -421,4 +431,34 @@ test("opening the grid enables its X (926:3, child 11), and a click on it closes
   Grid.gridTrigger(event);
   assert.equal(event.handled, true);
   assert.deepEqual(player.sent.shut, [926]);
+});
+
+test("a claim past a full inventory goes to the bank, and only past a full bank to the ground", () => {
+  const player = makePlayer();
+  nearBank = true;
+  const slot = grid.slots.findIndex((choices) => choices?.[0]?.name === "Amulet of the Monarchs");
+  for (let id = 0; id < grid.tiles.length; id++) finish(player, id);
+  player.freeSlots = 0;
+  assert.equal(Grid.claim(player, slot, 0), true);
+  assert.deepEqual(player.banked, [[CacheDefinitions.getObjId("amulet_of_the_monarchs") ?? 30376, 1]]);
+  assert.deepEqual(player.items, []);
+  const full = makePlayer();
+  for (let id = 0; id < grid.tiles.length; id++) finish(full, id);
+  Object.assign(full, { freeSlots: 0, bankFull: true });
+  Grid.claim(full, slot, 0);
+  assert.deepEqual(full.banked, []);
+  assert.equal(full.items.length, 1, "forceAdd, which drops it");
+});
+
+test("one of the three tool relics cannot be taken twice", () => {
+  const player = makePlayer();
+  nearBank = true;
+  for (let id = 0; id < grid.tiles.length; id++) finish(player, id);
+  const toolSlots = grid.slots.flatMap((choices, slot) => (choices?.[0]?.name === "Power Miner" ? [slot] : []));
+  assert.equal(toolSlots.length, 3);
+  assert.equal(Grid.claim(player, toolSlots[0], 0), true);
+  assert.equal(Grid.claim(player, toolSlots[1], 0), false);
+  assert.match(player.shown.at(-1)[0]?.text ?? JSON.stringify(player.shown.at(-1)), /already have/);
+  assert.equal(Grid.claim(player, toolSlots[1], 1), true);
+  assert.equal(Grid.claim(player, toolSlots[2], 2), true);
 });

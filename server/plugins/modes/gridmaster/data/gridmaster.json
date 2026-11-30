@@ -244,6 +244,7 @@
     "confirmClaim": "Are you sure you want to claim the<br>'{name}' reward now?",
     "notComplete": "You haven't completed what that reward needs.",
     "alreadyClaimed": "You've already claimed that reward.",
+    "alreadyHaveRelic": "You already have that unlock.",
     "potionKept": "Bottomless Brew prevents your potion from being consumed.",
     "sageTopic": "What would you like to ask about?",
     "sageAsk": "So... what do I do here, in Grid Master?",
