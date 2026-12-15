@@ -1,6 +1,6 @@
 "use strict";
 
-// No XP curve is selected here. These are preparation locks, not post-protection retail rules.
+// No XP curve is selected here. The XP lock is a preparation lock, not a post-protection retail rule. PvP rules: Attack.DeadmanMode.js.
 const PROFILE = "deadman";
 const PROTECTION_END_ATTRIBUTE = "deadman:protection-end-online";
 const PROTECTION_MS = 12 * 60 * 60 * 1000;
@@ -43,7 +43,7 @@ function login({ player }) {
   // The canonical fresh profile's online clock starts at its first login. No main progress is copied.
   onlineTime(player);
   player.getPacketSender().sendVarbit(modeVarbit, 1);
-  player.sendMessage("Deadman source preparation is unfinished. Experience and player combat are disabled.");
+  player.sendMessage("Deadman source preparation is unfinished. Experience is disabled.");
 }
 
 function blockUnqualifiedExperience(event) {
@@ -59,10 +59,6 @@ function blockUnqualifiedStatSetting(request) {
 function blockUnqualifiedPresets(request) {
   request.allow = false;
   request.message = "Deadman preparation is unfinished. Presets cannot be loaded.";
-}
-
-function blockUnfinishedPlayerCombat(event) {
-  if (event.attacker?.isPlayer?.() && event.target?.isPlayer?.()) event.allow = false;
 }
 
 function queryProtection(request) {
@@ -125,7 +121,6 @@ module.exports = function attach(pluginApi) {
   api = pluginApi;
   // Install the preparation locks before claiming a profile; invalid combinations cannot gain ordinary XP.
   api.onCanGainExperience(blockUnqualifiedExperience);
-  api.onCanAttack(blockUnfinishedPlayerCombat);
   api.onCustomEvent("skills:can-set-level", blockUnqualifiedStatSetting);
   api.onCustomEvent("presets:can-use", blockUnqualifiedPresets);
   api.setWorldProfile(PROFILE);
