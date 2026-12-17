@@ -472,7 +472,8 @@ perTask("hunt", "npc_option Catch with a net", async (f, tr, task) => {
   wield(f, core.ItemIdentifiers.INSECT_NET);
   f.player.getInventory().add(new core.Item(itemNamed("Impling jar"), 10));
   f.player.getInventory().add(new core.Item(itemNamed("Butterfly jar"), 10));
-  for (let attempt = 0; attempt < 60 && !completed(f).includes(task.id); attempt++) {
+  // A catch is a random roll (the impling or butterfly may escape), so the click repeats until the task completes.
+  for (let attempt = 0; attempt < 400 && !completed(f).includes(task.id); attempt++) {
     const npc = spawnNpc(f, id);
     await f.connection.dispatch([{ type: "npc_option", index: npc.getIndex(), clickType: clickTypeOf(id, "Catch") }]);
     f.connection.processTurnPackets();
